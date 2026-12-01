@@ -7,6 +7,8 @@ description: Fill an existing PDF, DOCX or XLSX form from supplied documents or 
 
 # Fill Forms
 
+For a standalone Excel row schedule, you can use spreadsheet tools such as openpyxl to fill and check a workbook copy end to end, including later corrections; fai-form verifies only its own requested writes.
+
 Use the installed `fai-form` engine for field inspection, writing, and independent
 verification. Work from the original template in a work directory. Publish a copy
 only after native verification and visual review when the environment supports it.
