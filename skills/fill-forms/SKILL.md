@@ -7,6 +7,8 @@ description: Fill an existing PDF, DOCX or XLSX form from supplied documents or 
 
 # Fill Forms
 
+For a standalone Excel row schedule, you can use spreadsheet tools such as openpyxl to fill and check a workbook copy end to end, including later corrections; fai-form verifies only its own requested writes.
+
 Use the installed `fai-form` engine for field inspection, writing, and independent
 verification. Work from the original template in a work directory. Publish a copy
 only after native verification and visual review when the environment supports it.
@@ -149,7 +151,10 @@ like `cell:Application!B6` or `name:ProducerEmail`; `section` is the sheet name.
   Anything else is refused.
 - Formula cells are not listed and cannot be written. Do not plan a value for a
   total or any other calculated cell; it is calculated from the cells you fill.
-- For row schedules or unlisted answer cells, you can edit a copy of the workbook directly with openpyxl; fai-form verifies only the writes requested through it.
+- A requested answer whose cell is not in the inspection, such as a row in a
+  schedule or table, goes in `blanks` with no `id`, a `label`, and the reason
+  “No answer cell found for this on the form”. Do not write it into the verified
+  copy with another tool.
 - The helper refuses a workbook that a save would damage: macros (`.xlsm`),
   charts, images, pivot tables, form controls. Tell the user which of these the
   workbook contains and that it cannot be filled automatically. Legacy `.xls`
