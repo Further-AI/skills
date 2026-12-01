@@ -23,6 +23,9 @@ from pydantic import (
 from scripts.skill_catalog import SkillCatalog, SkillName
 
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+# US staging's Cloudflare edge rejects urllib's default agent with error 1010 (HTTP 403)
+# before the request reaches the backend.
+_USER_AGENT = "furtherai-skills-publisher"
 
 
 class CIContext(BaseModel):
@@ -97,7 +100,9 @@ class _NoRedirects(HTTPRedirectHandler):
 def _request(request: Request, operation: str) -> bytes:
     """Send one request, reporting failures without tokens or response bodies."""
     try:
-        with build_opener(_NoRedirects()).open(request, timeout=120) as response:
+        opener = build_opener(_NoRedirects())
+        opener.addheaders = [("User-Agent", _USER_AGENT)]
+        with opener.open(request, timeout=120) as response:
             return response.read()
     except HTTPError as exc:
         raise PublishingError(f"{operation} failed (HTTP {exc.code}).") from None

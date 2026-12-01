@@ -378,6 +378,11 @@ def http_server() -> Iterator[tuple[str, list[str]]]:
             if self.path == "/redirect":
                 self.send_response(302)
                 self.send_header("Location", "/secret")
+            elif self.path == "/user-agent":
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(self.headers["User-Agent"].encode())
+                return
             else:
                 self.send_response(int(self.path.removeprefix("/")))
             self.end_headers()
@@ -402,6 +407,13 @@ def test_request_returns_successful_response(http_server: tuple[str, list[str]],
     url, paths = http_server
     assert publish_skill._request(Request(f"{url}/{status}"), "Publishing") == b"secret-response-token"
     assert paths == [f"/{status}"]
+
+
+def test_request_does_not_send_urllib_default_user_agent(http_server: tuple[str, list[str]]) -> None:
+    url, paths = http_server
+    user_agent = publish_skill._request(Request(f"{url}/user-agent"), "Reading catalog")
+    assert user_agent and not user_agent.startswith(b"Python-urllib")
+    assert paths == ["/user-agent"]
 
 
 @pytest.mark.parametrize("path", ["/redirect", "/403", "/409", "/500"])
