@@ -15,6 +15,7 @@ uses to perform a task.
 | [FDA Recall History](skills/fda-recall-history/SKILL.md) | Look up a company's FDA food, drug, and device recall history since 2012. |
 | [Fill Forms](skills/fill-forms/SKILL.md) | Fill existing PDF, DOCX and XLSX forms from sources using native verification and explicit blank disclosures. |
 | [Flood Claim History](skills/flood-claim-history/SKILL.md) | Summarize NFIP flood claims for a ZIP code or county since 1978. |
+| [Goal Agent Builder](skills/goal-agent-builder/SKILL.md) | Explain what a goal agent is and help the user draft and edit its instructions, checklist and tools. |
 | [Healthcare Exclusion Screen](skills/healthcare-exclusion-screen/SKILL.md) | Screen people and businesses against the HHS-OIG exclusion list (LEIE). |
 | [Industry Code Extraction](skills/industry-code-extraction/SKILL.md) | Identify a business's NAICS and SIC codes. |
 | [Industry Hazard Benchmark](skills/industry-hazard-benchmark/SKILL.md) | Benchmark an industry's BLS injury and fatality rates by NAICS code. |
