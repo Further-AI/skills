@@ -4,12 +4,13 @@ import argparse
 import os
 from http.client import HTTPMessage
 from pathlib import Path
-from typing import IO, Annotated, Literal
+from typing import IO, Annotated, Literal, get_args
 from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from uuid import UUID, uuid4
 
+import yaml
 from pydantic import (
     BaseModel,
     ConfigDict,
@@ -20,6 +21,7 @@ from pydantic import (
     field_validator,
 )
 
+from scripts.skill_availability import Environment, load_availability
 from scripts.skill_catalog import SkillCatalog, SkillName
 
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
@@ -159,6 +161,7 @@ def publish_catalog(
     api_url: str,
     audience: str,
     context: CIContext,
+    enabled_skills: list[str] | None = None,
 ) -> CatalogRelease:
     """Upload a complete artifact and activate it once; conflicts stop the release.
 
@@ -171,9 +174,10 @@ def publish_catalog(
         api_url: Target environment's backend URL.
         audience: OIDC audience configured for that backend.
         context: Verified GitHub job configuration.
+        enabled_skills: Packaged skills this environment switches on; None enables all.
 
     Returns:
-        The release confirmed by the backend, with every packaged skill enabled.
+        The release confirmed by the backend, with the requested skills enabled.
     """
     _check_url(api_url)
     _check_url(context.token_url)
@@ -183,7 +187,10 @@ def publish_catalog(
     expected_files = {"catalog.json", *(f"{name}.zip" for name in catalog.skills)}
     if {path.name for path in directory.iterdir()} != expected_files:
         raise PublishingError("Artifact files do not match the complete catalog manifest.")
-    enabled_skills = catalog.skills
+    if enabled_skills is None:
+        enabled_skills = catalog.skills
+    elif set(enabled_skills) - set(catalog.skills):
+        raise PublishingError("Enabled skills must belong to the packaged catalog.")
     token = _identity_token(context, audience)
     headers = {"Authorization": f"Bearer {token}"}
     base_url = f"{api_url.rstrip('/')}/api/v1/internal/skills"
@@ -232,20 +239,28 @@ def main() -> None:
     parser.add_argument("directory", type=Path)
     parser.add_argument("--api-url", required=True)
     parser.add_argument("--audience", required=True)
+    parser.add_argument("--availability", type=Path, required=True)
+    parser.add_argument("--environment", required=True, choices=get_args(Environment))
     args = parser.parse_args()
     try:
+        catalog = SkillCatalog.model_validate_json((args.directory / "catalog.json").read_bytes())
+        enabled_skills = load_availability(args.availability).enabled(args.environment, catalog.skills)
         context = CIContext.model_validate(dict(os.environ))
         release = publish_catalog(
             args.directory,
             api_url=args.api_url,
             audience=args.audience,
             context=context,
+            enabled_skills=enabled_skills,
         )
     except ValidationError:
         parser.exit(1, "Invalid CI configuration or publishing API response.\n")
-    except (PublishingError, OSError) as exc:
+    except (PublishingError, OSError, ValueError, yaml.YAMLError) as exc:
         parser.exit(1, f"{exc}\n")
-    print(f"Activated {len(release.skills)} skills from {release.commit_sha}: {release.revision}")
+    print(
+        f"Activated {len(release.skills)} skills ({len(enabled_skills)} on in {args.environment}) "
+        f"from {release.commit_sha}: {release.revision}"
+    )
 
 
 if __name__ == "__main__":

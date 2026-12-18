@@ -1,0 +1,26 @@
+# Where each skill under skills/ is switched on. Every folder needs one line.
+#
+#   all                    on in every environment
+#   [us-staging]           on only in the environments listed
+#   []                     uploaded, but off everywhere
+#
+# Environments: us-staging, us-production, eu-production, grange.
+# A skill that is on appears in the Agent step's skill list and is enabled by
+# default for that environment's organizations. A skill that is off cannot be
+# selected, and steps that pin it skip it.
+
+commercial-auto-check: all
+date-of-loss-weather-check: all
+distance-to-coast: all
+document-design: all
+fda-recall-history: all
+fill-forms: all
+flood-claim-history: all
+healthcare-exclusion-screen: all
+industry-code-extraction: all
+industry-hazard-benchmark: all
+location-hazard-history: all
+medical-code-lookup: all
+mine-safety-record: all
+payroll-reasonableness: all
+wildfire-risk: all

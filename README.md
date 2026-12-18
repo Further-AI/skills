@@ -77,22 +77,44 @@ and executable flags. Unchanged inputs produce identical ZIPs.
 
 ## Automatic publication
 
-Merging to `main` publishes every skill to every environment in the table under
+Merging to `main` uploads every skill to every environment in the table under
 [Configure publishing](#configure-publishing) after tests, type checks, and bundle
 validation pass. Each environment uploads the complete catalog and activates it
 atomically. Evaluation scores do not block merges or publication. The publishing
 jobs run independently; a failure in one does not cancel the others.
 
-The catalog contains every folder under `skills/` (see the table above). Every
-published skill is enabled in the destination catalog, including newly added
-folders. There is no separate availability list to update. Removing a folder, or
-moving it to `skills-backlog/`, retires that skill from future use; historical
-bundles remain stored.
+The catalog contains every folder under `skills/` (see the table above).
+Removing a folder, or moving it to `skills-backlog/`, retires that skill from
+future use; historical bundles remain stored.
+
+### Where a skill is switched on
+
+[availability.yaml](availability.yaml) decides which uploaded skills each
+environment switches on. Every folder under `skills/` needs one line, and the
+tests fail when the file and the folders disagree.
+
+```yaml
+wildfire-risk: all               # on in every environment
+retail-broker: [us-staging]      # on in staging only
+claims-intake: []                # uploaded, but off everywhere
+```
+
+A skill that is on can be selected in workflow steps, such as the Agent step's
+skill list, and is enabled by default for that environment's organizations
+(see below). A skill that is off cannot be selected there, and a step that
+already pins it skips it. So add a new skill with `[]` or `[us-staging]`, test
+it, and widen the line in a later pull request. Narrowing a line switches the
+skill off for the workflows that pin it in the environments removed.
+
+The file is one list per environment. It cannot yet switch a skill on for
+workflow steps while leaving it off for the assistant; that needs the backend
+to keep those two lists apart.
+
 Failed uploads, stale commits, and catalog conflicts leave that environment's
 active catalog unchanged.
 
 Logfire's `flag_enable_furtherai_skills` remains the global off switch.
-With backend support for catalog defaults deployed, published skills turn on
+With backend support for catalog defaults deployed, switched-on skills turn on
 automatically for organizations and members with no saved setting. Explicit admin
 disables and personal opt-outs remain in effect. UAA includes enabled skills in
 its automatic roster; other agent surfaces keep their own selection rules.
@@ -189,7 +211,8 @@ the inspected `id`.
 
 Bundle validation lives in [scripts/skill_bundle.py](scripts/skill_bundle.py), complete
 packaging in [scripts/skill_catalog.py](scripts/skill_catalog.py), and publishing
-lives in [scripts/publish_skill.py](scripts/publish_skill.py). Tests are in `tests/`.
+lives in [scripts/publish_skill.py](scripts/publish_skill.py), which reads the allow list
+through [scripts/skill_availability.py](scripts/skill_availability.py). Tests are in `tests/`.
 
 ```sh
 uv run pytest -x --tb=short

@@ -339,6 +339,8 @@ def test_main_reports_result_without_tokens(
 ) -> None:
     environment = context.model_dump(by_alias=True)
     environment["ACTIONS_ID_TOKEN_REQUEST_TOKEN"] = "secret-token"
+    availability = artifact.parent / "availability.yaml"
+    availability.write_text("document-extraction: all\npolicy-comparison: all\n")
     if failure:
         request_mock.side_effect = [b'{"value":"secret-token"}', b"secret-token"]
     with (
@@ -353,6 +355,10 @@ def test_main_reports_result_without_tokens(
                 API_URL,
                 "--audience",
                 AUDIENCE,
+                "--availability",
+                str(availability),
+                "--environment",
+                "us-staging",
             ],
         ),
     ):
@@ -364,7 +370,7 @@ def test_main_reports_result_without_tokens(
             publish_skill.main()
     output = capsys.readouterr()
     assert "secret-token" not in output.err + output.out
-    assert ("Invalid CI configuration" in output.err) if failure else ("Activated 2 skills" in output.out)
+    assert ("Invalid CI configuration" in output.err) if failure else ("Activated 2 skills (2 on in us-staging)" in output.out)
 
 
 @pytest.fixture
@@ -461,3 +467,36 @@ def test_context_keeps_storage_identity_across_repository_rename(
     values = context.model_dump(by_alias=True)
     values["GITHUB_REPOSITORY"] = repository
     assert publish_skill.CIContext.model_validate(values).repository == "Further-AI/furtherai-skills"
+
+
+def test_publish_sends_only_the_enabled_subset(
+    context: publish_skill.CIContext, artifact: Path, request_mock: Mock
+) -> None:
+    responses = list(request_mock.side_effect)
+    response = json.loads(responses[-1])
+    response["enabled_skills"] = ["policy-comparison"]
+    request_mock.side_effect = [*responses[:-1], json.dumps(response).encode()]
+    result = publish_skill.publish_catalog(
+        artifact,
+        api_url=API_URL,
+        audience=AUDIENCE,
+        context=context,
+        enabled_skills=["policy-comparison"],
+    )
+    activation = request_mock.call_args_list[-1].args[0]
+    assert json.loads(activation.data)["enabled_skills"] == ["policy-comparison"]
+    assert set(result.skills) == {"document-extraction", "policy-comparison"}
+
+
+def test_enabled_skill_outside_catalog_is_rejected_before_network(
+    context: publish_skill.CIContext, artifact: Path, request_mock: Mock
+) -> None:
+    with pytest.raises(publish_skill.PublishingError, match="packaged catalog"):
+        publish_skill.publish_catalog(
+            artifact,
+            api_url=API_URL,
+            audience=AUDIENCE,
+            context=context,
+            enabled_skills=["not-packaged"],
+        )
+    request_mock.assert_not_called()

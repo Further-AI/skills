@@ -82,7 +82,10 @@ jobs:
         env:
           SKILLS_API_URL: ${{ vars.SKILLS_API_URL }}
           SKILLS_PUBLISH_AUDIENCE: ${{ matrix.audience }}
+          SKILLS_ENVIRONMENT: ${{ matrix.environment }}
         run: |
           uv run python -m scripts.publish_skill dist \
             --api-url "$SKILLS_API_URL" \
-            --audience "$SKILLS_PUBLISH_AUDIENCE"
+            --audience "$SKILLS_PUBLISH_AUDIENCE" \
+            --availability availability.yaml \
+            --environment "$SKILLS_ENVIRONMENT"
