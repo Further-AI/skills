@@ -118,16 +118,15 @@ Every folder under `skills/` needs one line in
 | Value | Meaning |
 | --- | --- |
 | `[chat-and-library, agent-step]` | On both, for every organization. |
+| `[agent-step]` | Offered to Agent and Exposures steps only. A step must pin it; it never loads by itself, and it never shows in chat or the library. Only organizations with the backend's `flag_enable_agent_step_listed_skills` on see it. |
 | `[]` | Packaged and uploaded, but on nowhere. |
 
-A skill wanted on both lists both. A skill on one surface only is refused for
-now; that check is lifted when the backend gives the Agent step its own list, so
-a skill written for workflow steps can be offered there without showing in chat
-or the library.
+A skill wanted on both lists both. `[chat-and-library]` alone is not supported.
 
-The publisher sends two lists with each release: the skills that are on
-(`enabled_skills`, the older single list, kept while the backend moves to one
-list per surface) and `chat_and_library_skills`.
+The publisher sends one list per surface with each release. It also still sends
+`enabled_skills`, the older single list, as the skills on both surfaces: the
+backend no longer reads it, and keeps it only so an older backend can read the
+catalog after a rollback.
 
 Tests fail when a folder has no line, a line has no folder, a skill is listed
 twice, or a surface is misspelled, and the publisher stops before uploading

@@ -33,30 +33,40 @@ def test_every_skill_already_published_stays_on() -> None:
     ]
     names = sorted(path.name for path in (ROOT / "skills").iterdir())
 
-    enabled = load_availability(ROOT / "availability.yaml").enabled(names)
+    availability = load_availability(ROOT / "availability.yaml")
 
-    assert set(live) <= set(enabled)
-    assert enabled == names
+    for surface in ("chat-and-library", "agent-step"):
+        assert set(live) <= set(availability.on(surface, names))
+    assert set(live) <= set(availability.on_both(names))
 
 
 def test_a_skill_with_no_surfaces_is_packaged_but_not_switched_on() -> None:
     availability = Availability.model_validate({"live": BOTH, "parked": []})
 
-    assert availability.enabled(["live", "parked"]) == ["live"]
-    assert availability.on("chat-and-library", ["live", "parked"]) == ["live"]
+    for surface in ("chat-and-library", "agent-step"):
+        assert availability.on(surface, ["live", "parked"]) == ["live"]
+    assert availability.on_both(["live", "parked"]) == ["live"]
+
+
+def test_a_skill_for_agent_steps_only_is_left_off_chat_and_the_library() -> None:
+    names = ["live", "for-steps"]
+    availability = Availability.model_validate({"live": BOTH, "for-steps": ["agent-step"]})
+
+    assert availability.on("agent-step", names) == names
+    assert availability.on("chat-and-library", names) == ["live"]
+    assert availability.on_both(names) == ["live"]
 
 
 @pytest.mark.parametrize(
     "surfaces",
     [
         ["chat-and-library"],
-        ["agent-step"],
-        ["chat-and-library", "chat-and-library"],
+        ["agent-step", "agent-step"],
         ["chat-and-library", "agent-step", "agent-step"],
     ],
-    ids=["chat_and_library_only", "agent_step_only", "one_surface_twice", "a_surface_repeated"],
+    ids=["chat_and_library_only", "one_surface_twice", "a_surface_repeated"],
 )
-def test_a_skill_on_one_surface_only_is_refused_for_now(surfaces: list[str]) -> None:
+def test_a_skill_for_chat_only_or_with_a_repeated_surface_is_refused(surfaces: list[str]) -> None:
     with pytest.raises(ValidationError, match="for: partial"):
         Availability.model_validate({"live": BOTH, "partial": surfaces})
 
@@ -70,7 +80,7 @@ def test_a_skill_on_one_surface_only_is_refused_for_now(surfaces: list[str]) -> 
 )
 def test_file_and_folders_must_agree(entries: dict[str, list[str]], names: list[str], message: str) -> None:
     with pytest.raises(ValueError, match=message):
-        Availability.model_validate(entries).enabled(names)
+        Availability.model_validate(entries).on("agent-step", names)
 
 
 @pytest.mark.parametrize("value", ["all", ["builder"], True, None])

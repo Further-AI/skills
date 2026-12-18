@@ -15,28 +15,27 @@ class Availability(RootModel[dict[SkillName, list[Surface]]]):
     """The surfaces each packaged skill is on; an empty list packages a skill without switching it on."""
 
     @model_validator(mode="after")
-    def on_every_surface_or_none(self) -> "Availability":
-        """Refuse a skill on one surface only until the backend keeps a list per surface."""
-        partial = sorted(
-            name
-            for name, surfaces in self.root.items()
-            if surfaces and (len(surfaces) != len(set(surfaces)) or set(surfaces) != set(get_args(Surface)))
-        )
-        if partial:
+    def supported_surfaces(self) -> "Availability":
+        """Refuse a repeated surface, and a skill for chat and the library that Agent steps would not get."""
+        repeated = sorted(name for name, surfaces in self.root.items() if len(surfaces) != len(set(surfaces)))
+        if repeated:
+            raise ValueError(f"List each surface once for: {', '.join(repeated)}.")
+        chat_only = sorted(name for name, surfaces in self.root.items() if surfaces == ["chat-and-library"])
+        if chat_only:
             raise ValueError(
-                f"List every surface ({', '.join(get_args(Surface))}) once, or none, for: {', '.join(partial)}. "
-                "A skill on one surface only is not supported yet."
+                f"A skill for chat and the library only is not supported; add agent-step for: {', '.join(chat_only)}."
             )
         return self
 
-    def enabled(self, names: list[str]) -> list[str]:
-        """Return the packaged skills that are switched on, in catalog order.
+    def on(self, surface: Surface, names: list[str]) -> list[str]:
+        """Return the packaged skills that list one surface, in catalog order.
 
         Args:
+            surface: The surface whose list to build.
             names: Every packaged skill.
 
         Returns:
-            The subset to send as the catalog's enabled list.
+            The skills to send as that surface's list.
 
         Raises:
             ValueError: If the file and the packaged skills name different sets.
@@ -49,11 +48,11 @@ class Availability(RootModel[dict[SkillName, list[Surface]]]):
                 + (f" Add: {', '.join(missing)}." if missing else "")
                 + (f" Remove: {', '.join(unknown)}." if unknown else "")
             )
-        return [name for name in names if self.root[name]]
+        return [name for name in names if surface in self.root[name]]
 
-    def on(self, surface: Surface, names: list[str]) -> list[str]:
-        """Return the packaged skills that list one surface, in catalog order."""
-        return [name for name in self.enabled(names) if surface in self.root[name]]
+    def on_both(self, names: list[str]) -> list[str]:
+        """Return the skills on every surface: what a backend from before surface lists switches on."""
+        return [name for name in self.on(get_args(Surface)[0], names) if len(self.root[name]) == len(get_args(Surface))]
 
 
 class _OneEntryPerSkill(yaml.SafeLoader):

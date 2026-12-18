@@ -8,12 +8,12 @@
 #
 # Values:
 #   [chat-and-library, agent-step]   on both, for every organization
+#   [agent-step]                     offered to Agent and Exposures steps only: a
+#                                    step must pin it, and only organizations with
+#                                    flag_enable_agent_step_listed_skills on see it
 #   []                               packaged only: on nowhere
 #
-# A skill wanted on both lists both. A skill on one surface only is refused for
-# now: the backend is getting one list per surface, and when the Agent step has
-# its own, [agent-step] alone becomes the way to add a skill written for
-# workflow steps without showing it in chat or the library.
+# A skill wanted on both lists both. [chat-and-library] alone is not supported.
 
 commercial-auto-check: [chat-and-library, agent-step]
 date-of-loss-weather-check: [chat-and-library, agent-step]
