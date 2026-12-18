@@ -56,6 +56,21 @@ class Availability(RootModel[dict[SkillName, Literal["all", "agent-step"] | list
             )
 
 
+class _OneEntryPerSkill(yaml.SafeLoader):
+    """Safe YAML that refuses a repeated key, which plain loading would resolve to the last entry."""
+
+
+def _mapping_without_repeats(loader: _OneEntryPerSkill, node: yaml.MappingNode) -> dict[object, object]:
+    keys = [loader.construct_object(key) for key, _ in node.value]
+    repeated = sorted({str(key) for key in keys if keys.count(key) > 1})
+    if repeated:
+        raise ValueError(f"availability.yaml lists a skill more than once: {', '.join(repeated)}.")
+    return loader.construct_mapping(node)
+
+
+_OneEntryPerSkill.add_constructor(yaml.SafeLoader.DEFAULT_MAPPING_TAG, _mapping_without_repeats)
+
+
 def load_availability(path: Path) -> Availability:
-    """Read the allow list, rejecting unknown environments and malformed entries."""
-    return Availability.model_validate(yaml.safe_load(path.read_text()) or {})
+    """Read the allow list, rejecting repeated skills, unknown environments and malformed entries."""
+    return Availability.model_validate(yaml.load(path.read_text(), Loader=_OneEntryPerSkill) or {})

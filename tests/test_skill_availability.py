@@ -88,3 +88,11 @@ def test_unknown_environment_is_rejected(tmp_path: Path, value: object) -> None:
     path.write_text(yaml.safe_dump({"a-skill": value}))
     with pytest.raises(ValidationError):
         load_availability(path)
+
+
+def test_a_skill_listed_twice_is_rejected_instead_of_taking_the_last_entry(tmp_path: Path) -> None:
+    path = tmp_path / "availability.yaml"
+    path.write_text("docx: agent-step\npdf: all\ndocx: all\n")
+
+    with pytest.raises(ValueError, match="more than once: docx"):
+        load_availability(path)
