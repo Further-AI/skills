@@ -8,10 +8,13 @@ on:
     inputs:
       without_surface_lists_for:
         description: >-
-          Rollback only. Name one environment (for example us-production) whose backend is being
-          rolled back to a version from before the surface lists: it gets the older enabled list alone.
+          Rollback only. Pick the one environment whose backend is about to be rolled back to a
+          version from before the surface lists: it alone is published, with the older enabled
+          list only. Leave empty for an ordinary publish to every environment.
+        type: choice
         required: false
         default: ""
+        options: ["", us-staging, us-production, eu-production, grange]
 
 permissions:
   contents: read
@@ -86,6 +89,9 @@ jobs:
           path: dist/
           if-no-files-found: error
       - name: Publish complete catalog
+        # A rollback run publishes its one environment only: publishing the others would send
+        # the lists again to an environment already prepared for its own rollback.
+        if: inputs.without_surface_lists_for == '' || inputs.without_surface_lists_for == matrix.environment
         env:
           SKILLS_API_URL: ${{ vars.SKILLS_API_URL }}
           SKILLS_PUBLISH_AUDIENCE: ${{ matrix.audience }}

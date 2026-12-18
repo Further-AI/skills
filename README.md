@@ -131,8 +131,8 @@ catalog after a rollback.
 A backend from before the surface lists cannot read a catalog that carries them.
 Before rolling an environment's backend back to such a version, run this workflow
 by hand from `main` with `without_surface_lists_for` set to that environment (for
-example `us-production`). It publishes that one environment with the older list
-alone; skills that are not on both surfaces are then on nowhere there. The next
+example `us-production`). It publishes that one environment only, with the older
+list alone, and leaves every other environment's catalog as it is; skills that are not on both surfaces are then on nowhere there. The next
 ordinary publish sends the lists again, so run it only once the backend is back
 on a version that reads them.
 
