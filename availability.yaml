@@ -1,13 +1,21 @@
-# Where each skill under skills/ is switched on. Every folder needs one line.
+# Every folder under skills/ is packaged and uploaded to every environment.
+# This file says where a skill is also switched on for everyone. Every folder
+# needs one line.
 #
-#   all                    on in every environment
-#   [us-staging]           on only in the environments listed
-#   []                     uploaded, but off everywhere
+#   all                    on for everyone, in every environment
+#   [us-staging]           on for everyone, only in the environments listed
+#   []                     packaged only: on for no one by default
 #
 # Environments: us-staging, us-production, eu-production, grange.
-# A skill that is on appears in the Agent step's skill list and is enabled by
-# default for that environment's organizations. A skill that is off cannot be
-# selected, and steps that pin it skip it.
+#
+# On for everyone means every organization gets the skill by default: the
+# assistant loads it, and so does every Agent step run.
+#
+# Packaged only is where a skill for workflow steps belongs. It loads nowhere
+# until the backend's Agent step list (the Logfire variable
+# config_agent_step_published_skills) names it. Then the Agent and Exposures
+# steps can pick it, for the organizations that list targets, and it loads
+# only on a step that picked it. The assistant never gets it.
 
 commercial-auto-check: all
 date-of-loss-weather-check: all
