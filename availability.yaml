@@ -1,30 +1,32 @@
 # Every folder under skills/ is packaged and uploaded to every environment.
 # This file says which surfaces each skill is on. Every folder needs one line.
 #
-#   [assistant, agent-step]   on: the assistant loads it, and so do Agent and
-#                             Exposures step runs, for every organization
-#   []                        packaged only: on nowhere
-#
 # Surfaces:
-#   assistant    home chat, Slack and Teams, run chat, Builder chat
-#   agent-step   Agent steps, Exposures steps and agents built on them
+#   chat-and-library   every chat (home chat, Slack and Teams, run chat, Builder
+#                      chat) and the skill library with its on/off switches
+#   agent-step         Agent steps, Exposures steps and agents built on them
 #
-# A skill on one surface only is refused for now. The backend is getting one
-# list per surface; when that is released, [agent-step] alone becomes the way
-# to add a skill written for workflow steps without putting it on the assistant.
+# Values:
+#   [chat-and-library, agent-step]   on both, for every organization
+#   []                               packaged only: on nowhere
+#
+# A skill wanted on both lists both. A skill on one surface only is refused for
+# now: the backend is getting one list per surface, and when the Agent step has
+# its own, [agent-step] alone becomes the way to add a skill written for
+# workflow steps without showing it in chat or the library.
 
-commercial-auto-check: [assistant, agent-step]
-date-of-loss-weather-check: [assistant, agent-step]
-distance-to-coast: [assistant, agent-step]
-document-design: [assistant, agent-step]
-fda-recall-history: [assistant, agent-step]
-fill-forms: [assistant, agent-step]
-flood-claim-history: [assistant, agent-step]
-healthcare-exclusion-screen: [assistant, agent-step]
-industry-code-extraction: [assistant, agent-step]
-industry-hazard-benchmark: [assistant, agent-step]
-location-hazard-history: [assistant, agent-step]
-medical-code-lookup: [assistant, agent-step]
-mine-safety-record: [assistant, agent-step]
-payroll-reasonableness: [assistant, agent-step]
-wildfire-risk: [assistant, agent-step]
+commercial-auto-check: [chat-and-library, agent-step]
+date-of-loss-weather-check: [chat-and-library, agent-step]
+distance-to-coast: [chat-and-library, agent-step]
+document-design: [chat-and-library, agent-step]
+fda-recall-history: [chat-and-library, agent-step]
+fill-forms: [chat-and-library, agent-step]
+flood-claim-history: [chat-and-library, agent-step]
+healthcare-exclusion-screen: [chat-and-library, agent-step]
+industry-code-extraction: [chat-and-library, agent-step]
+industry-hazard-benchmark: [chat-and-library, agent-step]
+location-hazard-history: [chat-and-library, agent-step]
+medical-code-lookup: [chat-and-library, agent-step]
+mine-safety-record: [chat-and-library, agent-step]
+payroll-reasonableness: [chat-and-library, agent-step]
+wildfire-risk: [chat-and-library, agent-step]

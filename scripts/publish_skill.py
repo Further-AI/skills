@@ -69,7 +69,7 @@ class CatalogRelease(BaseModel):
     commit_sha: str = Field(pattern=r"^[0-9a-f]{40}$")
     skills: dict[SkillName, Digest]
     enabled_skills: list[SkillName] | None = None
-    assistant_skills: list[SkillName] | None = None
+    chat_and_library_skills: list[SkillName] | None = None
 
 
 class CatalogActivationRequest(BaseModel):
@@ -77,7 +77,7 @@ class CatalogActivationRequest(BaseModel):
 
     skills: dict[SkillName, Digest]
     enabled_skills: list[SkillName]
-    assistant_skills: list[SkillName] | None
+    chat_and_library_skills: list[SkillName] | None
     expected_revision: UUID | None
 
 
@@ -163,7 +163,7 @@ def publish_catalog(
     audience: str,
     context: CIContext,
     enabled_skills: list[str] | None = None,
-    assistant_skills: list[str] | None = None,
+    chat_and_library_skills: list[str] | None = None,
 ) -> CatalogRelease:
     """Upload a complete artifact and activate it once; conflicts stop the release.
 
@@ -177,8 +177,8 @@ def publish_catalog(
         audience: OIDC audience configured for that backend.
         context: Verified GitHub job configuration.
         enabled_skills: Packaged skills to switch on; None switches on all of them.
-        assistant_skills: Switched-on skills the assistant loads; None sends no list,
-            so the assistant keeps reading the enabled one.
+        chat_and_library_skills: Switched-on skills chat and the skill library show; None
+            sends no list, so they keep reading the enabled one.
 
     Returns:
         The release confirmed by the backend, with the requested skills enabled.
@@ -195,8 +195,8 @@ def publish_catalog(
         enabled_skills = catalog.skills
     elif set(enabled_skills) - set(catalog.skills):
         raise PublishingError("Enabled skills must belong to the packaged catalog.")
-    if assistant_skills is not None and set(assistant_skills) - set(enabled_skills):
-        raise PublishingError("Assistant skills must be switched on.")
+    if chat_and_library_skills is not None and set(chat_and_library_skills) - set(enabled_skills):
+        raise PublishingError("Chat and library skills must be switched on.")
     token = _identity_token(context, audience)
     headers = {"Authorization": f"Bearer {token}"}
     base_url = f"{api_url.rstrip('/')}/api/v1/internal/skills"
@@ -222,14 +222,14 @@ def publish_catalog(
     activation = CatalogActivationRequest(
         skills=skills,
         enabled_skills=enabled_skills,
-        assistant_skills=assistant_skills,
+        chat_and_library_skills=chat_and_library_skills,
         expected_revision=current.revision if current else None,
     )
     response = _request(
         Request(
             f"{base_url}/catalog",
             data=activation.model_dump_json(
-                exclude=None if assistant_skills is not None else {"assistant_skills"}
+                exclude=None if chat_and_library_skills is not None else {"chat_and_library_skills"}
             ).encode(),
             headers={**headers, "Content-Type": "application/json"},
             method="PUT",
@@ -241,7 +241,7 @@ def publish_catalog(
         release.skills != skills
         or release.commit_sha != context.commit_sha
         or release.enabled_skills != enabled_skills
-        or release.assistant_skills != assistant_skills
+        or release.chat_and_library_skills != chat_and_library_skills
     ):
         raise PublishingError("Activation returned a different repository snapshot.")
     return release
@@ -259,7 +259,7 @@ def main() -> None:
         catalog = SkillCatalog.model_validate_json((args.directory / "catalog.json").read_bytes())
         availability = load_availability(args.availability)
         enabled_skills = availability.enabled(catalog.skills)
-        assistant_skills = availability.on("assistant", catalog.skills)
+        chat_and_library_skills = availability.on("chat-and-library", catalog.skills)
         context = CIContext.model_validate(dict(os.environ))
         release = publish_catalog(
             args.directory,
@@ -267,14 +267,14 @@ def main() -> None:
             audience=args.audience,
             context=context,
             enabled_skills=enabled_skills,
-            assistant_skills=assistant_skills,
+            chat_and_library_skills=chat_and_library_skills,
         )
     except ValidationError:
         parser.exit(1, "Invalid CI configuration, availability file or publishing API response.\n")
     except (PublishingError, OSError, ValueError) as exc:
         parser.exit(1, f"{exc}\n")
     print(
-        f"Activated {len(release.skills)} skills ({len(enabled_skills)} on, {len(assistant_skills)} on the assistant) "
+        f"Activated {len(release.skills)} skills ({len(enabled_skills)} on, {len(chat_and_library_skills)} in chat and the library) "
         f"from {release.commit_sha}: {release.revision}"
     )
 

@@ -9,7 +9,7 @@ from pydantic import ValidationError
 from scripts.skill_availability import Availability, load_availability
 
 ROOT = Path(__file__).parents[1]
-BOTH = ["assistant", "agent-step"]
+BOTH = ["chat-and-library", "agent-step"]
 
 
 def test_every_skill_already_published_stays_on() -> None:
@@ -43,13 +43,18 @@ def test_a_skill_with_no_surfaces_is_packaged_but_not_switched_on() -> None:
     availability = Availability.model_validate({"live": BOTH, "parked": []})
 
     assert availability.enabled(["live", "parked"]) == ["live"]
-    assert availability.on("assistant", ["live", "parked"]) == ["live"]
+    assert availability.on("chat-and-library", ["live", "parked"]) == ["live"]
 
 
 @pytest.mark.parametrize(
     "surfaces",
-    [["assistant"], ["agent-step"], ["assistant", "assistant"], ["assistant", "agent-step", "agent-step"]],
-    ids=["assistant_only", "agent_step_only", "one_surface_twice", "a_surface_repeated"],
+    [
+        ["chat-and-library"],
+        ["agent-step"],
+        ["chat-and-library", "chat-and-library"],
+        ["chat-and-library", "agent-step", "agent-step"],
+    ],
+    ids=["chat_and_library_only", "agent_step_only", "one_surface_twice", "a_surface_repeated"],
 )
 def test_a_skill_on_one_surface_only_is_refused_for_now(surfaces: list[str]) -> None:
     with pytest.raises(ValidationError, match="for: partial"):
@@ -79,7 +84,7 @@ def test_anything_but_a_list_of_known_surfaces_is_rejected(tmp_path: Path, value
 
 def test_a_skill_listed_twice_is_rejected_instead_of_taking_the_last_entry(tmp_path: Path) -> None:
     path = tmp_path / "availability.yaml"
-    path.write_text("docx: []\npdf: [assistant, agent-step]\ndocx: [assistant, agent-step]\n")
+    path.write_text("docx: []\npdf: [chat-and-library, agent-step]\ndocx: [chat-and-library, agent-step]\n")
 
     with pytest.raises(ValueError, match="more than once: docx"):
         load_availability(path)

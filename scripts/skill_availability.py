@@ -8,7 +8,7 @@ from pydantic import RootModel, model_validator
 
 from scripts.skill_catalog import SkillName
 
-Surface = Literal["assistant", "agent-step"]
+Surface = Literal["chat-and-library", "agent-step"]
 
 
 class Availability(RootModel[dict[SkillName, list[Surface]]]):

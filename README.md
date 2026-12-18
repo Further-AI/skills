@@ -110,18 +110,24 @@ uv run python -m scripts.skill_catalog skills --output dist/release
 Every folder under `skills/` needs one line in
 [`availability.yaml`](availability.yaml) listing the surfaces it is on:
 
+| Surface | What it covers |
+| --- | --- |
+| `chat-and-library` | Every chat (home chat, Slack and Teams, run chat, Builder chat) and the skill library with its on/off switches. |
+| `agent-step` | Agent steps, Exposures steps and agents built on them. |
+
 | Value | Meaning |
 | --- | --- |
-| `[assistant, agent-step]` | On: the assistant loads it, and so do Agent and Exposures step runs, for every organization. |
+| `[chat-and-library, agent-step]` | On both, for every organization. |
 | `[]` | Packaged and uploaded, but on nowhere. |
 
-`assistant` is home chat, Slack and Teams, run chat and Builder chat.
-`agent-step` is Agent steps, Exposures steps and agents built on them.
+A skill wanted on both lists both. A skill on one surface only is refused for
+now; that check is lifted when the backend gives the Agent step its own list, so
+a skill written for workflow steps can be offered there without showing in chat
+or the library.
 
-The publisher sends two lists with each release: the skills that are on, and the
-skills the assistant loads. Today they are the same list, because a skill on one
-surface only is refused. That check is lifted when the backend can offer a skill
-to workflow steps without loading it on the assistant.
+The publisher sends two lists with each release: the skills that are on
+(`enabled_skills`, the older single list, kept while the backend moves to one
+list per surface) and `chat_and_library_skills`.
 
 Tests fail when a folder has no line, a line has no folder, a skill is listed
 twice, or a surface is misspelled, and the publisher stops before uploading
