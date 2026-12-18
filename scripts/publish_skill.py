@@ -70,6 +70,7 @@ class CatalogRelease(BaseModel):
     commit_sha: str = Field(pattern=r"^[0-9a-f]{40}$")
     skills: dict[SkillName, Digest]
     enabled_skills: list[SkillName] | None = None
+    agent_step_skills: list[SkillName] = Field(default_factory=list)
 
 
 class CatalogActivationRequest(BaseModel):
@@ -77,6 +78,7 @@ class CatalogActivationRequest(BaseModel):
 
     skills: dict[SkillName, Digest]
     enabled_skills: list[SkillName]
+    agent_step_skills: list[SkillName] = Field(default_factory=list)
     expected_revision: UUID | None
 
 
@@ -162,6 +164,7 @@ def publish_catalog(
     audience: str,
     context: CIContext,
     enabled_skills: list[str] | None = None,
+    agent_step_skills: list[str] | None = None,
 ) -> CatalogRelease:
     """Upload a complete artifact and activate it once; conflicts stop the release.
 
@@ -175,6 +178,7 @@ def publish_catalog(
         audience: OIDC audience configured for that backend.
         context: Verified GitHub job configuration.
         enabled_skills: Packaged skills this environment switches on; None enables all.
+        agent_step_skills: Packaged skills offered to Agent steps only; None offers none.
 
     Returns:
         The release confirmed by the backend, with the requested skills enabled.
@@ -191,6 +195,9 @@ def publish_catalog(
         enabled_skills = catalog.skills
     elif set(enabled_skills) - set(catalog.skills):
         raise PublishingError("Enabled skills must belong to the packaged catalog.")
+    agent_step_skills = agent_step_skills or []
+    if set(agent_step_skills) - set(catalog.skills) or set(agent_step_skills) & set(enabled_skills):
+        raise PublishingError("Agent step skills must be packaged and not switched on for everyone.")
     token = _identity_token(context, audience)
     headers = {"Authorization": f"Bearer {token}"}
     base_url = f"{api_url.rstrip('/')}/api/v1/internal/skills"
@@ -216,19 +223,27 @@ def publish_catalog(
     activation = CatalogActivationRequest(
         skills=skills,
         enabled_skills=enabled_skills,
+        agent_step_skills=agent_step_skills,
         expected_revision=current.revision if current else None,
     )
+    # A backend from before Agent step lists rejects the field, so send it only when a skill uses it.
+    body_json = activation.model_dump_json(exclude=None if agent_step_skills else {"agent_step_skills"})
     response = _request(
         Request(
             f"{base_url}/catalog",
-            data=activation.model_dump_json().encode(),
+            data=body_json.encode(),
             headers={**headers, "Content-Type": "application/json"},
             method="PUT",
         ),
         "Catalog activation",
     )
     release = CatalogRelease.model_validate_json(response)
-    if release.skills != skills or release.commit_sha != context.commit_sha or release.enabled_skills != enabled_skills:
+    if (
+        release.skills != skills
+        or release.commit_sha != context.commit_sha
+        or release.enabled_skills != enabled_skills
+        or release.agent_step_skills != agent_step_skills
+    ):
         raise PublishingError("Activation returned a different repository snapshot.")
     return release
 
@@ -244,7 +259,9 @@ def main() -> None:
     args = parser.parse_args()
     try:
         catalog = SkillCatalog.model_validate_json((args.directory / "catalog.json").read_bytes())
-        enabled_skills = load_availability(args.availability).enabled(args.environment, catalog.skills)
+        availability = load_availability(args.availability)
+        enabled_skills = availability.enabled(args.environment, catalog.skills)
+        agent_step_skills = availability.agent_step(catalog.skills)
         context = CIContext.model_validate(dict(os.environ))
         release = publish_catalog(
             args.directory,
@@ -252,13 +269,15 @@ def main() -> None:
             audience=args.audience,
             context=context,
             enabled_skills=enabled_skills,
+            agent_step_skills=agent_step_skills,
         )
     except ValidationError:
         parser.exit(1, "Invalid CI configuration or publishing API response.\n")
     except (PublishingError, OSError, ValueError, yaml.YAMLError) as exc:
         parser.exit(1, f"{exc}\n")
     print(
-        f"Activated {len(release.skills)} skills ({len(enabled_skills)} on in {args.environment}) "
+        f"Activated {len(release.skills)} skills ({len(enabled_skills)} on in {args.environment}, "
+        f"{len(agent_step_skills)} for Agent steps only) "
         f"from {release.commit_sha}: {release.revision}"
     )
 

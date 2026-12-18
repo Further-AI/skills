@@ -87,38 +87,41 @@ The catalog contains every folder under `skills/` (see the table above).
 Removing a folder, or moving it to `skills-backlog/`, retires that skill from
 future use; historical bundles remain stored.
 
-### Where a skill is switched on
+### Where a skill shows
 
 Every folder under `skills/` is packaged and uploaded to every environment.
-[availability.yaml](availability.yaml) says where a skill is also switched on
-for everyone. Every folder needs one line, and the tests fail when the file
-and the folders disagree.
+[availability.yaml](availability.yaml) says where each skill shows. Every
+folder needs one line, and the tests fail when the file and the folders
+disagree.
 
 ```yaml
 wildfire-risk: all               # on for everyone, in every environment
 document-design: [us-staging]    # on for everyone, in staging only
-retail-broker: []                # packaged only: on for no one by default
+retail-broker: agent-step        # offered to Agent steps only
+claims-intake: []                # packaged only: shows nowhere
 ```
 
 **On for everyone** means every organization in that environment gets the
 skill by default: the assistant loads it, and so does every Agent step run.
 
-**Packaged only** is where a skill written for workflow steps belongs. It
-loads nowhere until the backend's Agent step list names it. That list is the
-Logfire variable `config_agent_step_published_skills`, a list of skill names
-that can be targeted at one environment or a few organizations. A listed skill
-appears in the skill picker of the Agent and Exposures steps, loads only on a
-step that picked it, and never reaches the assistant.
+**agent-step** is where a skill written for workflow steps belongs. It appears
+in the skill picker of the Agent and Exposures steps, loads only on a step
+that picked it, and never reaches the assistant. Organizations see these
+skills only where the backend flag `flag_enable_agent_step_listed_skills`
+(Logfire) is on for them. The flag chooses who; this file chooses which
+skills, so the list is reviewed here with the skill.
 
-So a new workflow skill takes two steps:
-
-1. Merge it here with `[]`. It is uploaded and nobody gets it.
-2. Add its name to `config_agent_step_published_skills` in Logfire for the
-   organizations that should be able to pick it in the Agent step.
-
+So a new workflow skill is one pull request: add the folder and its line with
+`agent-step`. Use `[]` to merge a skill that should not show anywhere yet.
 Widen a line to `[us-staging]` or `all` only for a skill every organization
 should have, the assistant included. Narrowing a line takes the skill away
-from everyone who had it by default in the environments removed.
+from everyone who had it in the environments removed.
+
+The publisher sends the Agent step list only when a skill uses it, so a
+backend that does not know the field yet keeps accepting publishes. Mark the
+first skill `agent-step` only after the backend change is deployed to every
+environment; before that, the publish for that commit fails and the active
+catalog is left unchanged.
 
 Failed uploads, stale commits, and catalog conflicts leave that environment's
 active catalog unchanged.

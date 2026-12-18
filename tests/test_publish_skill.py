@@ -370,7 +370,11 @@ def test_main_reports_result_without_tokens(
             publish_skill.main()
     output = capsys.readouterr()
     assert "secret-token" not in output.err + output.out
-    assert ("Invalid CI configuration" in output.err) if failure else ("Activated 2 skills (2 on in us-staging)" in output.out)
+    assert (
+        ("Invalid CI configuration" in output.err)
+        if failure
+        else ("Activated 2 skills (2 on in us-staging, 0 for Agent steps only)" in output.out)
+    )
 
 
 @pytest.fixture
@@ -498,5 +502,73 @@ def test_enabled_skill_outside_catalog_is_rejected_before_network(
             audience=AUDIENCE,
             context=context,
             enabled_skills=["not-packaged"],
+        )
+    request_mock.assert_not_called()
+
+
+def test_publish_sends_the_agent_step_list_only_when_a_skill_uses_it(
+    context: publish_skill.CIContext, artifact: Path, request_mock: Mock
+) -> None:
+    responses = list(request_mock.side_effect)
+    response = json.loads(responses[-1])
+    response["enabled_skills"] = ["policy-comparison"]
+
+    request_mock.side_effect = [*responses[:-1], json.dumps(response).encode()]
+    publish_skill.publish_catalog(
+        artifact,
+        api_url=API_URL,
+        audience=AUDIENCE,
+        context=context,
+        enabled_skills=["policy-comparison"],
+    )
+    assert "agent_step_skills" not in json.loads(request_mock.call_args_list[-1].args[0].data)
+
+    response["agent_step_skills"] = ["document-extraction"]
+    request_mock.side_effect = [*responses[:-1], json.dumps(response).encode()]
+    result = publish_skill.publish_catalog(
+        artifact,
+        api_url=API_URL,
+        audience=AUDIENCE,
+        context=context,
+        enabled_skills=["policy-comparison"],
+        agent_step_skills=["document-extraction"],
+    )
+    assert json.loads(request_mock.call_args_list[-1].args[0].data)["agent_step_skills"] == ["document-extraction"]
+    assert result.agent_step_skills == ["document-extraction"]
+
+
+def test_publish_rejects_backend_ignoring_the_agent_step_list(
+    context: publish_skill.CIContext, artifact: Path, request_mock: Mock
+) -> None:
+    responses = list(request_mock.side_effect)
+    response = json.loads(responses[-1])
+    response["enabled_skills"] = ["policy-comparison"]
+    request_mock.side_effect = [*responses[:-1], json.dumps(response).encode()]
+    with pytest.raises(publish_skill.PublishingError, match="different repository snapshot"):
+        publish_skill.publish_catalog(
+            artifact,
+            api_url=API_URL,
+            audience=AUDIENCE,
+            context=context,
+            enabled_skills=["policy-comparison"],
+            agent_step_skills=["document-extraction"],
+        )
+
+
+@pytest.mark.parametrize("agent_step", [["not-packaged"], ["policy-comparison"]])
+def test_agent_step_skill_must_be_packaged_and_not_on_for_everyone(
+    context: publish_skill.CIContext,
+    artifact: Path,
+    request_mock: Mock,
+    agent_step: list[str],
+) -> None:
+    with pytest.raises(publish_skill.PublishingError, match="Agent step skills"):
+        publish_skill.publish_catalog(
+            artifact,
+            api_url=API_URL,
+            audience=AUDIENCE,
+            context=context,
+            enabled_skills=["policy-comparison"],
+            agent_step_skills=agent_step,
         )
     request_mock.assert_not_called()

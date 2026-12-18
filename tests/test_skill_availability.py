@@ -19,6 +19,40 @@ def test_repository_file_lists_exactly_the_published_folders() -> None:
         assert set(availability.enabled(environment, names)) <= set(names)
 
 
+def test_every_skill_already_published_stays_on_for_everyone() -> None:
+    """Adding the allow list must not take a live skill away from any environment."""
+    live = [
+        "commercial-auto-check",
+        "date-of-loss-weather-check",
+        "distance-to-coast",
+        "document-design",
+        "fda-recall-history",
+        "fill-forms",
+        "flood-claim-history",
+        "healthcare-exclusion-screen",
+        "industry-code-extraction",
+        "industry-hazard-benchmark",
+        "location-hazard-history",
+        "medical-code-lookup",
+        "mine-safety-record",
+        "payroll-reasonableness",
+        "wildfire-risk",
+    ]
+    names = sorted(path.name for path in (ROOT / "skills").iterdir())
+    availability = load_availability(ROOT / "availability.yaml")
+    for environment in get_args(Environment):
+        assert set(live) <= set(availability.enabled(environment, names))
+    assert not set(live) & set(availability.agent_step(names))
+
+
+def test_agent_step_skill_is_offered_to_agent_steps_and_on_for_no_one() -> None:
+    availability = Availability.model_validate({"everywhere": "all", "for-steps": "agent-step", "parked": []})
+    names = ["everywhere", "for-steps", "parked"]
+    for environment in get_args(Environment):
+        assert availability.enabled(environment, names) == ["everywhere"]
+    assert availability.agent_step(names) == ["for-steps"]
+
+
 def test_environments_match_the_publish_matrix() -> None:
     workflow = yaml.safe_load((ROOT / ".github/workflows/validate.yml").read_text())
     matrix = workflow["jobs"]["publish"]["strategy"]["matrix"]["include"]
@@ -36,7 +70,11 @@ def test_skill_is_on_only_where_listed() -> None:
     ("entries", "names", "message"),
     [
         ({"listed": "all"}, ["listed", "new-folder"], "Add: new-folder"),
-        ({"listed": "all", "deleted-folder": "all"}, ["listed"], "Remove: deleted-folder"),
+        (
+            {"listed": "all", "deleted-folder": "all"},
+            ["listed"],
+            "Remove: deleted-folder",
+        ),
     ],
 )
 def test_file_and_folders_must_agree(entries: dict[str, str], names: list[str], message: str) -> None:
