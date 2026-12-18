@@ -136,6 +136,11 @@ alone; skills that are not on both surfaces are then on nowhere there. The next
 ordinary publish sends the lists again, so run it only once the backend is back
 on a version that reads them.
 
+Run it before the rollback, while the newer backend is still deployed: the older
+backend cannot read the stored catalog, so it cannot accept a publish that
+replaces it. After a rollback that skipped this step, roll the backend forward
+again or replace the stored `catalog.json` in that environment's storage.
+
 Tests fail when a folder has no line, a line has no folder, a skill is listed
 twice, or a surface is misspelled, and the publisher stops before uploading
 anything in the same cases.
