@@ -83,11 +83,11 @@ validation pass. Each environment uploads the complete catalog and activates it
 atomically. Evaluation scores do not block merges or publication. The publishing
 jobs run independently; a failure in one does not cancel the others.
 
-The catalog contains every folder under `skills/` (see the table above). Every
-published skill is enabled in the destination catalog, including newly added
-folders. There is no separate availability list to update. Removing a folder, or
-moving it to `skills-backlog/`, retires that skill from future use; historical
-bundles remain stored.
+The catalog contains every folder under `skills/` (see the table above).
+[`availability.yaml`](availability.yaml) says where each one shows; see
+[Where a skill shows](#where-a-skill-shows). Removing a folder, or moving it to
+`skills-backlog/`, retires that skill from future use; historical bundles remain
+stored.
 Failed uploads, stale commits, and catalog conflicts leave that environment's
 active catalog unchanged.
 
@@ -104,6 +104,28 @@ To package the complete catalog locally:
 ```sh
 uv run python -m scripts.skill_catalog skills --output dist/release
 ```
+
+## Where a skill shows
+
+Every folder under `skills/` needs one line in
+[`availability.yaml`](availability.yaml) listing the surfaces it is on:
+
+| Value | Meaning |
+| --- | --- |
+| `[assistant, agent-step]` | On: the assistant loads it, and so do Agent and Exposures step runs, for every organization. |
+| `[]` | Packaged and uploaded, but on nowhere. |
+
+`assistant` is home chat, Slack and Teams, run chat and Builder chat.
+`agent-step` is Agent steps, Exposures steps and agents built on them.
+
+The publisher sends two lists with each release: the skills that are on, and the
+skills the assistant loads. Today they are the same list, because a skill on one
+surface only is refused. That check is lifted when the backend can offer a skill
+to workflow steps without loading it on the assistant.
+
+Tests fail when a folder has no line, a line has no folder, a skill is listed
+twice, or a surface is misspelled, and the publisher stops before uploading
+anything in the same cases.
 
 ## Configure publishing
 
@@ -146,6 +168,8 @@ Each skill follows the [Agent Skills format](https://agentskills.io/specificatio
 create `skills/<name>/SKILL.md` with YAML `name` and `description` between `---`
 delimiters, followed by the instructions. The name must match the folder.
 Use an existing skill as an example.
+Add the skill's line to [`availability.yaml`](availability.yaml); see
+[Where a skill shows](#where-a-skill-shows).
 
 Optional `scripts/`, `references/`, `assets/`, and other resource files are included
 recursively. The skill's root `tests/` and all `__pycache__/` directories are

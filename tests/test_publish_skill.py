@@ -53,16 +53,15 @@ def artifact(tmp_path: Path) -> Path:
     return output
 
 
-def release(skills: dict[str, str]) -> bytes:
+def release(skills: dict[str, str], *, enabled: list[str] | None = None, assistant: list[str] | None = None) -> bytes:
     """Return the backend's catalog shape, including its concurrency revision."""
-    return json.dumps(
-        {
-            "revision": "11111111-1111-4111-8111-111111111111",
-            "commit_sha": "c" * 40,
-            "skills": skills,
-            "enabled_skills": list(skills),
-        }
-    ).encode()
+    stored = {
+        "revision": "11111111-1111-4111-8111-111111111111",
+        "commit_sha": "c" * 40,
+        "skills": skills,
+        "enabled_skills": list(skills) if enabled is None else enabled,
+    }
+    return json.dumps(stored if assistant is None else {**stored, "assistant_skills": assistant}).encode()
 
 
 @pytest.fixture
@@ -339,6 +338,16 @@ def test_main_reports_result_without_tokens(
 ) -> None:
     environment = context.model_dump(by_alias=True)
     environment["ACTIONS_ID_TOKEN_REQUEST_TOKEN"] = "secret-token"
+    availability = artifact.parent / "availability.yaml"
+    availability.write_text(
+        "document-extraction: [assistant, agent-step]\npolicy-comparison: [assistant, agent-step]\n"
+    )
+    both = ["document-extraction", "policy-comparison"]
+    responses = list(request_mock.side_effect)
+    request_mock.side_effect = [
+        *responses[:-1],
+        release({"document-extraction": DIGEST, "policy-comparison": PREVIOUS}, assistant=both),
+    ]
     if failure:
         request_mock.side_effect = [b'{"value":"secret-token"}', b"secret-token"]
     with (
@@ -353,6 +362,8 @@ def test_main_reports_result_without_tokens(
                 API_URL,
                 "--audience",
                 AUDIENCE,
+                "--availability",
+                str(availability),
             ],
         ),
     ):
@@ -364,7 +375,116 @@ def test_main_reports_result_without_tokens(
             publish_skill.main()
     output = capsys.readouterr()
     assert "secret-token" not in output.err + output.out
-    assert ("Invalid CI configuration" in output.err) if failure else ("Activated 2 skills" in output.out)
+    if failure:
+        assert "Invalid CI configuration" in output.err
+    else:
+        assert "Activated 2 skills (2 on, 2 on the assistant)" in output.out
+        assert json.loads(request_mock.call_args.args[0].data)["assistant_skills"] == both
+
+
+def _run_main(artifact: Path, context: publish_skill.CIContext, availability: str) -> None:
+    path = artifact.parent / "availability.yaml"
+    path.write_text(availability)
+    with (
+        patch.dict(
+            publish_skill.os.environ,
+            context.model_dump(by_alias=True) | {"ACTIONS_ID_TOKEN_REQUEST_TOKEN": "request-token"},
+            clear=True,
+        ),
+        patch.object(
+            sys,
+            "argv",
+            [
+                "publish_skill.py",
+                str(artifact),
+                "--api-url",
+                API_URL,
+                "--audience",
+                AUDIENCE,
+                "--availability",
+                str(path),
+            ],
+        ),
+    ):
+        publish_skill.main()
+
+
+def test_main_leaves_a_skill_with_no_surfaces_off_every_list(
+    context: publish_skill.CIContext, artifact: Path, request_mock: Mock
+) -> None:
+    skills = {"document-extraction": DIGEST, "policy-comparison": PREVIOUS}
+    responses = list(request_mock.side_effect)
+    request_mock.side_effect = [
+        *responses[:-1],
+        release(skills, enabled=["document-extraction"], assistant=["document-extraction"]),
+    ]
+
+    _run_main(artifact, context, "document-extraction: [assistant, agent-step]\npolicy-comparison: []\n")
+
+    sent = json.loads(request_mock.call_args.args[0].data)
+    assert sent["skills"] == skills
+    assert sent["enabled_skills"] == ["document-extraction"]
+    assert sent["assistant_skills"] == ["document-extraction"]
+
+
+@pytest.mark.parametrize(
+    "availability",
+    [
+        "document-extraction: [assistant, agent-step]\n",
+        "document-extraction: [assistant, agent-step]\npolicy-comparison: [assistant]\n",
+        "document-extraction: [assistant, agent-step]\npolicy-comparison: [assistant, agent-step]\nother: []\n",
+    ],
+    ids=["folder_not_listed", "one_surface_only", "listed_without_a_folder"],
+)
+def test_main_publishes_nothing_when_the_availability_file_is_wrong(
+    context: publish_skill.CIContext, artifact: Path, request_mock: Mock, availability: str
+) -> None:
+    with pytest.raises(SystemExit) as error:
+        _run_main(artifact, context, availability)
+
+    assert error.value.code == 1
+    request_mock.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("enabled", "assistant", "message"),
+    [
+        (["missing"], None, "packaged catalog"),
+        (["document-extraction"], ["policy-comparison"], "switched on"),
+    ],
+    ids=["enabled_but_not_packaged", "on_the_assistant_but_not_switched_on"],
+)
+def test_publish_refuses_lists_the_backend_would_reject(
+    context: publish_skill.CIContext,
+    artifact: Path,
+    request_mock: Mock,
+    enabled: list[str],
+    assistant: list[str] | None,
+    message: str,
+) -> None:
+    with pytest.raises(publish_skill.PublishingError, match=message):
+        publish_skill.publish_catalog(
+            artifact,
+            api_url=API_URL,
+            audience=AUDIENCE,
+            context=context,
+            enabled_skills=enabled,
+            assistant_skills=assistant,
+        )
+    request_mock.assert_not_called()
+
+
+def test_publish_rejects_a_backend_that_drops_the_assistant_list(
+    context: publish_skill.CIContext, artifact: Path, request_mock: Mock
+) -> None:
+    with pytest.raises(publish_skill.PublishingError, match="different repository snapshot"):
+        publish_skill.publish_catalog(
+            artifact,
+            api_url=API_URL,
+            audience=AUDIENCE,
+            context=context,
+            assistant_skills=["document-extraction", "policy-comparison"],
+        )
 
 
 @pytest.fixture

@@ -1,0 +1,30 @@
+# Every folder under skills/ is packaged and uploaded to every environment.
+# This file says which surfaces each skill is on. Every folder needs one line.
+#
+#   [assistant, agent-step]   on: the assistant loads it, and so do Agent and
+#                             Exposures step runs, for every organization
+#   []                        packaged only: on nowhere
+#
+# Surfaces:
+#   assistant    home chat, Slack and Teams, run chat, Builder chat
+#   agent-step   Agent steps, Exposures steps and agents built on them
+#
+# A skill on one surface only is refused for now. The backend is getting one
+# list per surface; when that is released, [agent-step] alone becomes the way
+# to add a skill written for workflow steps without putting it on the assistant.
+
+commercial-auto-check: [assistant, agent-step]
+date-of-loss-weather-check: [assistant, agent-step]
+distance-to-coast: [assistant, agent-step]
+document-design: [assistant, agent-step]
+fda-recall-history: [assistant, agent-step]
+fill-forms: [assistant, agent-step]
+flood-claim-history: [assistant, agent-step]
+healthcare-exclusion-screen: [assistant, agent-step]
+industry-code-extraction: [assistant, agent-step]
+industry-hazard-benchmark: [assistant, agent-step]
+location-hazard-history: [assistant, agent-step]
+medical-code-lookup: [assistant, agent-step]
+mine-safety-record: [assistant, agent-step]
+payroll-reasonableness: [assistant, agent-step]
+wildfire-risk: [assistant, agent-step]

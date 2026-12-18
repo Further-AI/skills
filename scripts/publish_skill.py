@@ -20,6 +20,7 @@ from pydantic import (
     field_validator,
 )
 
+from scripts.skill_availability import load_availability
 from scripts.skill_catalog import SkillCatalog, SkillName
 
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
@@ -68,6 +69,7 @@ class CatalogRelease(BaseModel):
     commit_sha: str = Field(pattern=r"^[0-9a-f]{40}$")
     skills: dict[SkillName, Digest]
     enabled_skills: list[SkillName] | None = None
+    assistant_skills: list[SkillName] | None = None
 
 
 class CatalogActivationRequest(BaseModel):
@@ -75,6 +77,7 @@ class CatalogActivationRequest(BaseModel):
 
     skills: dict[SkillName, Digest]
     enabled_skills: list[SkillName]
+    assistant_skills: list[SkillName] | None
     expected_revision: UUID | None
 
 
@@ -159,6 +162,8 @@ def publish_catalog(
     api_url: str,
     audience: str,
     context: CIContext,
+    enabled_skills: list[str] | None = None,
+    assistant_skills: list[str] | None = None,
 ) -> CatalogRelease:
     """Upload a complete artifact and activate it once; conflicts stop the release.
 
@@ -171,9 +176,12 @@ def publish_catalog(
         api_url: Target environment's backend URL.
         audience: OIDC audience configured for that backend.
         context: Verified GitHub job configuration.
+        enabled_skills: Packaged skills to switch on; None switches on all of them.
+        assistant_skills: Switched-on skills the assistant loads; None sends no list,
+            so the assistant keeps reading the enabled one.
 
     Returns:
-        The release confirmed by the backend, with every packaged skill enabled.
+        The release confirmed by the backend, with the requested skills enabled.
     """
     _check_url(api_url)
     _check_url(context.token_url)
@@ -183,7 +191,12 @@ def publish_catalog(
     expected_files = {"catalog.json", *(f"{name}.zip" for name in catalog.skills)}
     if {path.name for path in directory.iterdir()} != expected_files:
         raise PublishingError("Artifact files do not match the complete catalog manifest.")
-    enabled_skills = catalog.skills
+    if enabled_skills is None:
+        enabled_skills = catalog.skills
+    elif set(enabled_skills) - set(catalog.skills):
+        raise PublishingError("Enabled skills must belong to the packaged catalog.")
+    if assistant_skills is not None and set(assistant_skills) - set(enabled_skills):
+        raise PublishingError("Assistant skills must be switched on.")
     token = _identity_token(context, audience)
     headers = {"Authorization": f"Bearer {token}"}
     base_url = f"{api_url.rstrip('/')}/api/v1/internal/skills"
@@ -209,19 +222,27 @@ def publish_catalog(
     activation = CatalogActivationRequest(
         skills=skills,
         enabled_skills=enabled_skills,
+        assistant_skills=assistant_skills,
         expected_revision=current.revision if current else None,
     )
     response = _request(
         Request(
             f"{base_url}/catalog",
-            data=activation.model_dump_json().encode(),
+            data=activation.model_dump_json(
+                exclude=None if assistant_skills is not None else {"assistant_skills"}
+            ).encode(),
             headers={**headers, "Content-Type": "application/json"},
             method="PUT",
         ),
         "Catalog activation",
     )
     release = CatalogRelease.model_validate_json(response)
-    if release.skills != skills or release.commit_sha != context.commit_sha or release.enabled_skills != enabled_skills:
+    if (
+        release.skills != skills
+        or release.commit_sha != context.commit_sha
+        or release.enabled_skills != enabled_skills
+        or release.assistant_skills != assistant_skills
+    ):
         raise PublishingError("Activation returned a different repository snapshot.")
     return release
 
@@ -232,20 +253,30 @@ def main() -> None:
     parser.add_argument("directory", type=Path)
     parser.add_argument("--api-url", required=True)
     parser.add_argument("--audience", required=True)
+    parser.add_argument("--availability", type=Path, required=True)
     args = parser.parse_args()
     try:
+        catalog = SkillCatalog.model_validate_json((args.directory / "catalog.json").read_bytes())
+        availability = load_availability(args.availability)
+        enabled_skills = availability.enabled(catalog.skills)
+        assistant_skills = availability.on("assistant", catalog.skills)
         context = CIContext.model_validate(dict(os.environ))
         release = publish_catalog(
             args.directory,
             api_url=args.api_url,
             audience=args.audience,
             context=context,
+            enabled_skills=enabled_skills,
+            assistant_skills=assistant_skills,
         )
     except ValidationError:
-        parser.exit(1, "Invalid CI configuration or publishing API response.\n")
-    except (PublishingError, OSError) as exc:
+        parser.exit(1, "Invalid CI configuration, availability file or publishing API response.\n")
+    except (PublishingError, OSError, ValueError) as exc:
         parser.exit(1, f"{exc}\n")
-    print(f"Activated {len(release.skills)} skills from {release.commit_sha}: {release.revision}")
+    print(
+        f"Activated {len(release.skills)} skills ({len(enabled_skills)} on, {len(assistant_skills)} on the assistant) "
+        f"from {release.commit_sha}: {release.revision}"
+    )
 
 
 if __name__ == "__main__":
