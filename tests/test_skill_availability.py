@@ -13,7 +13,11 @@ BOTH = ["chat-and-library", "agent-step"]
 
 
 def test_every_skill_already_published_stays_on() -> None:
-    """Adding the file must not take a live skill away: the publisher used to switch on every folder."""
+    """A live skill must not leave a surface by accident: the publisher used to switch on every folder.
+
+    To take one off a surface on purpose, remove its name from this list in the same change.
+    Deleting or moving a skill's folder needs no edit here.
+    """
     live = [
         "commercial-auto-check",
         "date-of-loss-weather-check",
@@ -35,9 +39,10 @@ def test_every_skill_already_published_stays_on() -> None:
 
     availability = load_availability(ROOT / "availability.yaml")
 
+    still_packaged = set(live) & set(names)
     for surface in ("chat-and-library", "agent-step"):
-        assert set(live) <= set(availability.on(surface, names))
-    assert set(live) <= set(availability.on_both(names))
+        assert still_packaged <= set(availability.on(surface, names))
+    assert still_packaged <= set(availability.on_both(names))
 
 
 def test_a_skill_with_no_surfaces_is_packaged_but_not_switched_on() -> None:
