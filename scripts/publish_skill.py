@@ -265,13 +265,20 @@ def main() -> None:
     parser.add_argument("--api-url", required=True)
     parser.add_argument("--audience", required=True)
     parser.add_argument("--availability", type=Path, required=True)
+    parser.add_argument(
+        "--without-surface-lists",
+        action="store_true",
+        help="Send only the older enabled list, for a backend from before the surface lists (a rollback).",
+    )
     args = parser.parse_args()
     try:
         catalog = SkillCatalog.model_validate_json((args.directory / "catalog.json").read_bytes())
         availability = load_availability(args.availability)
         enabled_skills = availability.on_both(catalog.skills)
-        chat_and_library_skills = availability.on("chat-and-library", catalog.skills)
-        agent_step_skills = availability.on("agent-step", catalog.skills)
+        chat_and_library_skills = agent_step_skills = None
+        if not args.without_surface_lists:
+            chat_and_library_skills = availability.on("chat-and-library", catalog.skills)
+            agent_step_skills = availability.on("agent-step", catalog.skills)
         context = CIContext.model_validate(dict(os.environ))
         release = publish_catalog(
             args.directory,
@@ -286,11 +293,12 @@ def main() -> None:
         parser.exit(1, "Invalid CI configuration, availability file or publishing API response.\n")
     except (PublishingError, OSError, ValueError) as exc:
         parser.exit(1, f"{exc}\n")
-    print(
-        f"Activated {len(release.skills)} skills ({len(chat_and_library_skills)} in chat and the library, "
-        f"{len(agent_step_skills)} on Agent steps) "
-        f"from {release.commit_sha}: {release.revision}"
+    shown = (
+        f"{len(enabled_skills)} on, without surface lists"
+        if chat_and_library_skills is None or agent_step_skills is None
+        else f"{len(chat_and_library_skills)} in chat and the library, {len(agent_step_skills)} on Agent steps"
     )
+    print(f"Activated {len(release.skills)} skills ({shown}) from {release.commit_sha}: {release.revision}")
 
 
 if __name__ == "__main__":

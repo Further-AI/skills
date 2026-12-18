@@ -389,7 +389,7 @@ def test_main_reports_result_without_tokens(
         )
 
 
-def _run_main(artifact: Path, context: publish_skill.CIContext, availability: str) -> None:
+def _run_main(artifact: Path, context: publish_skill.CIContext, availability: str, *flags: str) -> None:
     path = artifact.parent / "availability.yaml"
     path.write_text(availability)
     with (
@@ -410,10 +410,30 @@ def _run_main(artifact: Path, context: publish_skill.CIContext, availability: st
                 AUDIENCE,
                 "--availability",
                 str(path),
+                *flags,
             ],
         ),
     ):
         publish_skill.main()
+
+
+def test_main_can_publish_the_older_list_alone_for_a_backend_being_rolled_back(
+    context: publish_skill.CIContext, artifact: Path, request_mock: Mock
+) -> None:
+    skills = {"document-extraction": DIGEST, "policy-comparison": PREVIOUS}
+    responses = list(request_mock.side_effect)
+    request_mock.side_effect = [*responses[:-1], release(skills, enabled=["document-extraction"])]
+
+    _run_main(
+        artifact,
+        context,
+        "document-extraction: [chat-and-library, agent-step]\npolicy-comparison: [agent-step]\n",
+        "--without-surface-lists",
+    )
+
+    sent = json.loads(request_mock.call_args.args[0].data)
+    assert sent["enabled_skills"] == ["document-extraction"]
+    assert sent.keys().isdisjoint({"chat_and_library_skills", "agent_step_skills"})
 
 
 @pytest.mark.parametrize(

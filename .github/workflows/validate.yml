@@ -5,6 +5,13 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      without_surface_lists_for:
+        description: >-
+          Rollback only. Name one environment (for example us-production) whose backend is being
+          rolled back to a version from before the surface lists: it gets the older enabled list alone.
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -82,8 +89,9 @@ jobs:
         env:
           SKILLS_API_URL: ${{ vars.SKILLS_API_URL }}
           SKILLS_PUBLISH_AUDIENCE: ${{ matrix.audience }}
+          WITHOUT_SURFACE_LISTS: ${{ inputs.without_surface_lists_for == matrix.environment && '--without-surface-lists' || '' }}
         run: |
           uv run python -m scripts.publish_skill dist \
             --api-url "$SKILLS_API_URL" \
             --audience "$SKILLS_PUBLISH_AUDIENCE" \
-            --availability availability.yaml
+            --availability availability.yaml $WITHOUT_SURFACE_LISTS
