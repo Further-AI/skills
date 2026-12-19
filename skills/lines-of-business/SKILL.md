@@ -31,7 +31,7 @@ A **line of business** is a broad category. A **coverage** is a specific grant i
 | Inland marine | IM, floater, contractors equipment, motor truck cargo |
 | Crime | Fidelity, employee theft |
 | Cyber | Network security and privacy, data breach |
-| Directors and officers | D&O, management liability |
+| Directors and officers | D&O. "Management liability" is a broader label (D&O, EPL, fiduciary, crime) and does not by itself name D&O. |
 | Employment practices liability | EPL, EPLI |
 | Fiduciary liability | FID |
 | Professional liability | E&O, PL, malpractice, professional indemnity |
@@ -65,7 +65,7 @@ A **line of business** is a broad category. A **coverage** is a specific grant i
 ## Choices the prompt makes
 
 1. **The line list and codes.** Each customer has its own names, codes and groupings. Fallback: the standard names in the table above.
-2. **Email versus documents.** Some let the email's stated lines be the full answer. Fallback: when the current email names the lines, those are the requested lines; when it names none, use lines selected on the applications and say the email was silent.
+2. **Email versus documents.** Some let the email's stated lines be the full answer. Fallback: the requested lines are the ones the current email asks to quote. A line the email only mentions as existing, underlying or declined coverage is not requested. When the email asks to renew the attached or expiring policies as they stand, the lines of those policies are requested. When the email does not say what to quote, use lines selected on the applications and say the email did not specify them.
 3. **How to report a BOP or package.** As one line, or split into its property and liability parts. Fallback: report the package as printed and name the parts it contains.
 4. **When unsure.** Over-detect or under-detect. Fallback: do not count the line and say what evidence was missing.
 5. **Sub-coverages with their own premium.** Some want a separate entry. Fallback: keep it under its parent line.
