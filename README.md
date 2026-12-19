@@ -18,6 +18,7 @@ uses to perform a task.
 | [Healthcare Exclusion Screen](skills/healthcare-exclusion-screen/SKILL.md) | Screen people and businesses against the HHS-OIG exclusion list (LEIE). |
 | [Industry Code Extraction](skills/industry-code-extraction/SKILL.md) | Identify a business's NAICS and SIC codes. |
 | [Industry Hazard Benchmark](skills/industry-hazard-benchmark/SKILL.md) | Benchmark an industry's BLS injury and fatality rates by NAICS code. |
+| [Insurance Documents and ACORD Forms](skills/insurance-documents/SKILL.md) | Agent step only. **Covers:** how to recognise each common document in a submission or policy file, and what each ACORD form and section holds. **For:** carriers and MGAs receiving submissions. Not for a wholesale broker, retail agency or reinsurer. **Pin it when:** a step classifies documents or needs to know which document or form section carries a fact. |
 | [Location Hazard History](skills/location-hazard-history/SKILL.md) | Summarize a location's severe weather and FEMA disaster history, ranked against every U.S. county. |
 | [Medical Code Lookup](skills/medical-code-lookup/SKILL.md) | Explain ICD-10-CM and HCPCS Level II codes and check them against the reported injury. |
 | [Mine Safety Record](skills/mine-safety-record/SKILL.md) | Look up a mine's MSHA registration and safety record since 2021. |
