@@ -12,6 +12,7 @@ uses to perform a task.
 | [Date of Loss Weather Check](skills/date-of-loss-weather-check/SKILL.md) | Check NOAA storm records for hail, wind, tornado, flood, or lightning near a claimed loss. |
 | [Distance to Coast](skills/distance-to-coast/SKILL.md) | Give a ZIP code's distance to the coast and Great Lakes with the standard distance band. |
 | [Document Design](skills/document-design/SKILL.md) | Apply the house visual style (fonts, colors, layouts, footer) to new Word, PowerPoint, Excel, and PDF files. |
+| [Email Thread and Submission Triage](skills/email-triage/SKILL.md) | Agent step only. Read forwarded and replied insurance email threads and recognize what an email asks for. |
 | [FDA Recall History](skills/fda-recall-history/SKILL.md) | Look up a company's FDA food, drug, and device recall history since 2012. |
 | [Fill Forms](skills/fill-forms/SKILL.md) | Fill existing PDF, DOCX and XLSX forms from sources using native verification and explicit blank disclosures. |
 | [Flood Claim History](skills/flood-claim-history/SKILL.md) | Summarize NFIP flood claims for a ZIP code or county since 1978. |
