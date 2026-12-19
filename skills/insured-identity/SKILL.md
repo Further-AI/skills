@@ -57,7 +57,7 @@ Customers differ on the points below, so the step's prompt should answer each on
 | Question the prompt answers | Default when it is silent |
 |---|---|
 | Keep the DBA in the name, strip it, or return it separately? | The legal name without the DBA. The DBA separately when the step has a place for it. |
-| Which document wins for the name? | The named insured on the current application, then issued declarations, then the email. Loss runs never. |
+| Which document wins for the name? | The labelled named insured on the current application, then issued declarations, then the email. Loss runs never. |
 | Which named insured when several are listed? | The first one listed. |
 | Is a PO Box allowed, as which address, and on which line beside a street address? | Yes, as the mailing address. Never as a physical or premises address. |
 | One address printed, two address fields asked for? | An unlabelled street address serves as both. An unlabelled PO Box is mailing only. A labelled mailing address is not reused as a risk location. |
