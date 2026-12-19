@@ -22,6 +22,7 @@ uses to perform a task.
 | [Medical Code Lookup](skills/medical-code-lookup/SKILL.md) | Explain ICD-10-CM and HCPCS Level II codes and check them against the reported injury. |
 | [Mine Safety Record](skills/mine-safety-record/SKILL.md) | Look up a mine's MSHA registration and safety record since 2021. |
 | [Payroll Reasonableness](skills/payroll-reasonableness/SKILL.md) | Check reported payroll against BLS wages by occupation, industry, and state. |
+| [Requested Term and Expiring Policy](skills/requested-term/SKILL.md) | Agent step only. **Covers:** the requested policy term against expiring and prior terms, transaction type, expiring carrier and policy number, target and expiring premium, need-by date, and premium against taxes and fees. **For:** carriers and MGAs receiving submissions. Not for a wholesale broker, retail agency or reinsurer. **Pin it when:** a step extracts policy dates, new business or renewal status, expiring policy details or premium figures. |
 | [Wildfire Risk](skills/wildfire-risk/SKILL.md) | Rate wildfire exposure for a community, ZIP code, or county from USDA Forest Service data. |
 
 ## Backlog
