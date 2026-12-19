@@ -8,6 +8,7 @@ uses to perform a task.
 
 | Skill | Purpose |
 | --- | --- |
+| [Broker and Underwriter](skills/broker-and-underwriter/SKILL.md) | Agent step only. Tell the retail agent, wholesale broker, producer and underwriter apart in a submission, by the kind of organization receiving it. |
 | [Commercial Auto Check](skills/commercial-auto-check/SKILL.md) | Decode fleet VINs with NHTSA and review a motor carrier's FMCSA registration and safety record. |
 | [Date of Loss Weather Check](skills/date-of-loss-weather-check/SKILL.md) | Check NOAA storm records for hail, wind, tornado, flood, or lightning near a claimed loss. |
 | [Distance to Coast](skills/distance-to-coast/SKILL.md) | Give a ZIP code's distance to the coast and Great Lakes with the standard distance band. |
@@ -22,7 +23,6 @@ uses to perform a task.
 | [Medical Code Lookup](skills/medical-code-lookup/SKILL.md) | Explain ICD-10-CM and HCPCS Level II codes and check them against the reported injury. |
 | [Mine Safety Record](skills/mine-safety-record/SKILL.md) | Look up a mine's MSHA registration and safety record since 2021. |
 | [Payroll Reasonableness](skills/payroll-reasonableness/SKILL.md) | Check reported payroll against BLS wages by occupation, industry, and state. |
-| [Retail Broker](skills/retail-broker/SKILL.md) | Agent step only. Tell the retail agent, wholesale broker, producer and underwriter apart in a submission and read their contact details. |
 | [Wildfire Risk](skills/wildfire-risk/SKILL.md) | Rate wildfire exposure for a community, ZIP code, or county from USDA Forest Service data. |
 
 ## Backlog
