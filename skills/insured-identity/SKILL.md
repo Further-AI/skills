@@ -2,6 +2,7 @@
 name: insured-identity
 metadata:
   furtherai-display-name: Insured Identity and Addresses
+  furtherai-audience: carrier, mga, wholesale-broker, retail-agency
 description: How to identify the insured in a submission or policy (first named insured, additional named insureds, legal name, DBA, entity type, FEIN) and how to keep its mailing, physical and other parties' addresses apart. Use in a workflow step that extracts or checks the insured's name, identifiers, addresses, years in business or website.
 ---
 
