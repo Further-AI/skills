@@ -2,13 +2,13 @@
 name: insured-identity
 metadata:
   furtherai-display-name: Insured Identity and Addresses
-  furtherai-audience: carrier, mga, wholesale-broker, retail-agency
+  furtherai-audience: carrier, mga
 description: How to identify the insured in a submission or policy (first named insured, additional named insureds, legal name, DBA, entity type, FEIN) and how to keep its mailing, physical and other parties' addresses apart. Use in a workflow step that extracts or checks the insured's name, identifiers, addresses, years in business or website.
 ---
 
 # Insured Identity and Addresses
 
-This skill explains who the insured is, which names and numbers belong to it, and which address is which. The step's prompt names the fields and settles each choice below.
+This skill is written for an insurer (carrier) or MGA that receives submissions. It explains who the insured is, which names and numbers belong to it, and which address is which. The step's prompt names the fields and settles each choice below.
 
 ## The concepts
 
