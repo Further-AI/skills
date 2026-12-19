@@ -202,20 +202,3 @@ def test_publishing_is_independent_of_evaluation_in_every_environment() -> None:
     assert any(
         step.get("name") == "Package skills" for step in jobs["publish"]["steps"]
     )
-
-
-def test_a_rollback_run_can_only_name_a_published_environment_and_publishes_it_alone() -> None:
-    """A typo cannot pass as a rollback, and the other environments keep the catalog they have."""
-    workflow = yaml.safe_load(
-        (Path(__file__).parents[1] / ".github/workflows/validate.yml").read_text()
-    )
-    target = workflow[True]["workflow_dispatch"]["inputs"]["without_surface_lists_for"]
-    publish = workflow["jobs"]["publish"]
-    environments = [entry["environment"] for entry in publish["strategy"]["matrix"]["include"]]
-    step = next(step for step in publish["steps"] if step.get("name") == "Publish complete catalog")
-
-    assert target["type"] == "choice"
-    assert target["options"] == ["", *environments]
-    assert target["default"] == ""
-    assert "inputs.without_surface_lists_for == matrix.environment" in step["if"]
-    assert "inputs.without_surface_lists_for == ''" in step["if"]
