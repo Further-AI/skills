@@ -8,7 +8,7 @@ description: How to identify the insured in a submission or policy (first named 
 
 # Insured Identity and Addresses
 
-This skill is written for an insurer (carrier) or MGA that receives submissions. It explains who the insured is, which names and numbers belong to it, and which address is which. The step's prompt names the fields and settles each choice below.
+This skill is written for an insurer (carrier) or MGA that receives submissions. It explains who the insured is, which names and numbers belong to it, and which address is which. The step's prompt names the fields and settles each point under "What the prompt decides".
 
 ## The concepts
 
@@ -50,18 +50,21 @@ This skill is written for an insurer (carrier) or MGA that receives submissions.
 - **Insured contact or someone else.** An insured contact has an address on the insured's own domain, is listed under the named insured, or sits in the application's contact section. A public mail provider is normal for a small owner. Brokers, underwriters, certificate holders, mortgagees, loss payees and vendors are never the insured contact.
 - **Separate facts.** Year established is not year of current ownership. State of formation is not the state of an address.
 
-## Choices the prompt makes
+## What the prompt decides
 
-Use a fallback only when the prompt is silent.
+Customers differ on the points below, so the step's prompt should answer each one. Use the default only when the prompt says nothing about it.
 
-1. **DBA in the name.** Strip it, keep it as printed, or return it separately. Fallback: legal name without the DBA, with the DBA reported separately when the step has a place for it.
-2. **Which document wins for the name.** Application, declarations, or email. Fallback: the labelled named insured on the current application, then issued declarations, then the email, taking the first named insured when several are listed. Loss runs never override.
-3. **PO Box.** Allowed as the mailing address or not, and which line it takes beside a street address. Fallback: a PO Box is a valid mailing address and never a physical or premises address.
-4. **One address for two roles.** Fallback: a single unlabelled street address serves as mailing and physical. A single unlabelled PO Box is the mailing address only. A labelled mailing address is not reused as a risk location.
-5. **c/o and Attn lines.** Dropped, or kept on an address line. Fallback: left out of name and address.
-6. **Entity type from the suffix.** Fallback: a ticked box or stated type, else the suffix of the legal name before any DBA.
-7. **Years in business.** Stated only, or computed from a start date to a reference date. Fallback: stated only.
-8. **Website.** Stated only, or inferred from the insured's email domain. Fallback: stated only.
+| Question the prompt answers | Default when it is silent |
+|---|---|
+| Keep the DBA in the name, strip it, or return it separately? | The legal name without the DBA. The DBA separately when the step has a place for it. |
+| Which document wins for the name? | The named insured on the current application, then issued declarations, then the email. Loss runs never. |
+| Which named insured when several are listed? | The first one listed. |
+| Is a PO Box allowed, and as which address? | Yes, as the mailing address. Never as a physical or premises address. |
+| One address printed, two address fields asked for? | An unlabelled street address serves as both. An unlabelled PO Box is mailing only. A labelled mailing address is not reused as a risk location. |
+| Keep c/o and Attn lines? | Leave them out of the name and the address. |
+| Where does the entity type come from? | A ticked box or stated type, otherwise the suffix of the legal name. |
+| Years in business: stated only, or computed from a start date? | Stated only. |
+| Website: stated only, or taken from the insured's email domain? | Stated only. |
 
 ## Do not assume
 
