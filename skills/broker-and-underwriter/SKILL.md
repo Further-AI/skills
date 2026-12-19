@@ -2,6 +2,7 @@
 name: broker-and-underwriter
 metadata:
   furtherai-display-name: Broker and Underwriter
+  furtherai-audience: carrier, mga
 description: Who the retail agent, wholesale broker, producer, agency, MGA and underwriter are in an insurance submission, how those words shift with the kind of organization receiving it, where each party is printed, and how to read their contact details. Use in a workflow step that extracts or checks broker, agency, producer or underwriter fields from submission emails, ACORD forms and applications.
 ---
 
