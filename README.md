@@ -8,7 +8,7 @@ uses to perform a task.
 
 | Skill | Purpose |
 | --- | --- |
-| [Broker and Underwriter](skills/broker-and-underwriter/SKILL.md) | Agent step only. **Covers:** who the retail agent, wholesale broker, producer, agency, MGA and underwriter are, where each is printed, and how to read their contact details. **For:** insurers, MGAs, wholesale brokers, retail agencies and reinsurers; the prompt says which one is reading. **Pin it when:** a step extracts or checks broker, agency, producer or underwriter fields from submission emails, ACORD forms or applications. |
+| [Broker and Underwriter](skills/broker-and-underwriter/SKILL.md) | Agent step only. **Covers:** who the retail agent, wholesale broker, producer, agency, MGA and underwriter are, where each is printed, and how to read their contact details. **For:** carriers and MGAs. It also says how the terms read for a wholesale broker, retail agency or reinsurer, but was not written from their workflows. **Pin it when:** a step extracts or checks broker, agency, producer or underwriter fields from submission emails, ACORD forms or applications. |
 | [Commercial Auto Check](skills/commercial-auto-check/SKILL.md) | Decode fleet VINs with NHTSA and review a motor carrier's FMCSA registration and safety record. |
 | [Date of Loss Weather Check](skills/date-of-loss-weather-check/SKILL.md) | Check NOAA storm records for hail, wind, tornado, flood, or lightning near a claimed loss. |
 | [Distance to Coast](skills/distance-to-coast/SKILL.md) | Give a ZIP code's distance to the coast and Great Lakes with the standard distance band. |
