@@ -19,7 +19,7 @@ Business moves along a chain: insured, retail agent, sometimes a wholesale broke
 | Insurer or MGA that takes business through wholesalers | The wholesale broker who sent the submission | A separate party, usually the agency printed on the application | Its own employee |
 | Wholesale broker | Its own employee who works the account. The outside sender is the retail agent | The outside sender | A person at the insurer or MGA it approaches |
 | Retail agency | Its own producer | Itself | A person at the insurer, MGA or wholesaler it approaches |
-| Reinsurer | The reinsurance intermediary. The ceding insurer takes the place of the insured | Not present | Its own employee |
+| Reinsurer | The reinsurance intermediary, when there is one. The ceding insurer takes the place of the insured and is never the broker, also when it submits directly | Not present | Its own employee |
 
 When the prompt does not say what kind of organization is reading, treat it as an insurer or MGA: the broker is the outside party who sent the submission, and the underwriter is internal.
 
@@ -64,12 +64,12 @@ When the prompt does not say what kind of organization is reading, treat it as a
 Use a fallback only when the prompt is silent.
 
 1. **Which intermediary the step wants.** The submitting broker, the retail agent, or both as separate fields. Fallback: the submitting broker.
-2. **Which source names each party.** The email thread shows the submitting broker. The application's agency block shows the agency that prepared the application, which on wholesale business is the retail agent. Fallback: take the submitting broker from the thread and the retail agent from the application. When the two show different firms, they are two parties, not a conflict. A form fills in details for the submitting broker only when it names the same person or firm as the thread. Some prompts instead let a person named in the form's producer field decide the broker whoever sent the email.
+2. **Which source names each party.** The email thread shows the submitting broker. The application's agency block shows the agency that prepared the application, which on wholesale business is the retail agent. Fallback: take the submitting broker from the thread and the retail agent from the application. When the two show different firms, they are two parties, not a conflict. When the agency block shows the submitting wholesaler's own firm, the retail agent is unknown, not the wholesaler. A form fills in details for the submitting broker only when it names the same person or firm as the thread. Some prompts instead let a person named in the form's producer field decide the broker whoever sent the email.
 3. **Sender or lead.** The current sender, or the senior producer the sender works for. Fallback: the broker the message says in words it is sent for. Without such wording, the sender, unless the sender's own title is a support role (assistant, coordinator, marketing) and the same message names a producer or broker at the same firm in its signature or CC line. Then it is that person.
 4. **Office or mobile.** Fallback: the office or direct number, and the mobile only when it is the only number. An unlabelled number counts as office.
 5. **Internal and excluded domains.** The prompt lists them. Fallback: the domain of the mailbox that received the submission is internal.
 6. **Agency name form.** As printed with office or division ("Firm - City"), or the firm name alone. Fallback: the firm name alone, without an office, city or department added after it.
-7. **Underwriter.** One or several. Fallback: an internal person whose title or the message identifies them as the underwriter. Otherwise the internal person the broker addresses by name, then the first named internal person in To, then CC. An internal person identified as an assistant or intake coordinator is passed over when another internal person is named. Nobody when only mailboxes appear.
+7. **Underwriter.** One or several. Underwriters sit at the underwriting organization: the receiving organization itself when it is an insurer, MGA or reinsurer, and the insurer or MGA being approached when the receiving organization is a wholesale broker or retail agency. Fallback: a person there whose title or the message identifies them as the underwriter. Otherwise the person there whom the sender addresses by name, then the first named person there in To, then CC. A person identified as an assistant or intake coordinator is passed over when another is named. Nobody when only mailboxes appear.
 
 ## Do not assume
 
@@ -83,7 +83,7 @@ Use a fallback only when the prompt is silent.
 
 1. An MGA underwriter forwards a message from a wholesaler's assistant that says "submitting on behalf of" a named colleague on CC. The submitting broker is the colleague and the underwriter is the forwarder. The ACORD 125 agency block names another firm: that is the retail agent, not a conflict.
 2. The sender is submissions@ at an agency and the message is signed by a named account manager, with no producer named anywhere. The contact is the account manager, with the email in the signature.
-3. To is a shared underwriting mailbox, CC is a named internal person, and the greeting uses that person's first name. The underwriter is the CC person.
+3. An insurer receives a message. To is a shared underwriting mailbox, CC is a named internal person, and the greeting uses that person's first name. The underwriter is the CC person.
 4. An application shows only a local agency and nothing shows who sent it to the insurer. The retail agent is that agency. The wholesale broker is unknown.
 5. A marketing assistant sends the message. The signature block also lists a senior vice president at the same firm, who is on CC. With a silent prompt the broker is the senior vice president, with details from that person's own signature lines.
 6. A loss run header names an agency that differs from the current sender. It is the agent on the prior policy and does not change the current broker.
