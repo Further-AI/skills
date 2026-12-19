@@ -8,6 +8,7 @@ uses to perform a task.
 
 | Skill | Purpose |
 | --- | --- |
+| [Broker and Underwriter](skills/broker-and-underwriter/SKILL.md) | Agent step only. **Covers:** who the retail agent, wholesale broker, producer, agency, MGA and underwriter are, where each is printed, and how to read their contact details. **For:** carriers and MGAs receiving submissions. Not for a wholesale broker, retail agency or reinsurer. **Pin it when:** a step extracts or checks broker, agency, producer or underwriter fields from submission emails, ACORD forms or applications. |
 | [Commercial Auto Check](skills/commercial-auto-check/SKILL.md) | Decode fleet VINs with NHTSA and review a motor carrier's FMCSA registration and safety record. |
 | [Date of Loss Weather Check](skills/date-of-loss-weather-check/SKILL.md) | Check NOAA storm records for hail, wind, tornado, flood, or lightning near a claimed loss. |
 | [Distance to Coast](skills/distance-to-coast/SKILL.md) | Give a ZIP code's distance to the coast and Great Lakes with the standard distance band. |
@@ -57,6 +58,22 @@ metadata:
 The label changes how the skill appears in FurtherAI. Identifiers, permissions,
 and saved selections still use `name`. Skills without a label keep their current
 sentence-case name. Publishing preserves this metadata inside the skill bundle.
+
+## Who a skill is for
+
+A skill written for workflow steps says which kinds of organization it was written
+for, so a builder can tell whether it fits the customer:
+
+```yaml
+metadata:
+  furtherai-audience: carrier, mga
+```
+
+The value is a comma-separated list from `carrier`, `mga`, `wholesale-broker`,
+`retail-agency` and `reinsurer`. Insurance terms shift with where an organization
+sits between the insured and the insurer, so list only the kinds the skill's
+content was written and checked for. Nothing in the product reads this field yet;
+it travels inside the published bundle and is for people choosing a skill.
 
 ## Getting started
 
