@@ -56,7 +56,7 @@ Customers differ on the points below, so the step's prompt should answer each on
 | Which categories exist, and where does each go? | Describe the request with the concepts above. Do not invent categories. |
 | Judge the latest message or the whole thread? | The latest message and its attachments. Quoted history counts only when the latest message forwards or resubmits it. |
 | What to do when unsure it is a submission? | Treat it as a submission when it carries any underwriting information, and say the call was uncertain. |
-| What counts as a renewal? | Only a renewal of the receiving organization's own policy. An account insured elsewhere is new business, even when the email says "renewal". |
+| What counts as a renewal? | Only a renewal of the receiving organization's own policy. An account insured elsewhere is new business, even when the email says "renewal". Report the broker's wording as well. |
 | Which date is the received date? | The earliest send from the broker to the receiving organization. |
 | When does a document count as present or signed? | Present only when attached. Signed only when a completed signature is visible. |
 
