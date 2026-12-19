@@ -63,7 +63,7 @@ Customers differ on the points below, so the step's prompt should answer each on
 |---|---|
 | Which intermediary to return: the submitting broker, the retail agent, or both? | The submitting broker. |
 | Where does each party come from? | The submitting broker from the email thread. The retail agent from the application's agency block. Two different firms are two parties, not a conflict. |
-| The person who sent the email, or the producer they work for? | The person the message says it is sent for. Otherwise the sender, or the producer named in the same message when the sender's own title is a support role (assistant, coordinator, marketing). |
+| The person who sent the email, or the producer they work for? | The person the message says it is sent for. Otherwise the sender. When the sender's own title is a support role (assistant, coordinator, marketing) and the same message names a producer or broker at the sender's own firm in its signature or CC line, that person. |
 | Office phone or mobile? | Office or direct line. Mobile only when it is the only number. |
 | Which email domains are internal? | The domain of the mailbox that received the submission. |
 | Agency name with its office or city, or the firm alone? | The firm name alone, without an office, city or department after it. |
