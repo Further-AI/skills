@@ -8,7 +8,7 @@ description: Who the retail agent, wholesale broker, producer, agency, MGA and u
 
 # Broker and Underwriter
 
-This skill is written for an insurer (carrier) or MGA that receives submissions, and everything in it is read from that seat. The underwriter is the receiving organization's own employee. The broker is the outside party who sent the submission in. It explains the firms and people between an insured and the insurer and how to tell them apart. The step's prompt says which parties it wants, which fields to return, and how each choice below is settled.
+This skill is written for an insurer (carrier) or MGA that receives submissions, and everything in it is read from that seat. The underwriter is the receiving organization's own employee. The broker is the outside party who sent the submission in. It explains the firms and people between an insured and the insurer and how to tell them apart. The step's prompt says which parties it wants, which fields to return, and how each point under "What the prompt decides" is settled.
 
 It is not written for a wholesale broker, a retail agency or a reinsurer. The same words name different parties there.
 
@@ -51,21 +51,23 @@ Business moves along a chain: insured, retail agent, sometimes a wholesale broke
 - **Retail or wholesale.** If a retail agent wrote to a wholesaler who sent it on, the wholesaler is the submitting broker and the retail agent a separate party. Never derive one from the other. If only one is visible, the other role is unknown.
 - **Firm or person.** Agency fields hold a firm. Producer and contact fields hold a person, never a firm, team name or mailbox name.
 - **One person.** Name, email, phone and title come from the same person's own signature, header line or form block. Missing details stay missing.
-- **Phone labels.** C, Cell, M, Mob, Mobile mark a mobile number. "Main" is an office line. T, Tel, O, Off, Office, D, Dir, Direct mark an office or direct line. F or Fax is never a phone. Ext or x marks an extension.
+- **Phone labels.** C, Cell, M, Mob, Mobile mark a mobile number. "Main" is an office line. T, Tel, O, Off, Office, D, Dir, Direct mark an office or direct line. An unlabelled number counts as office. F or Fax is never a phone. Ext or x marks an extension.
 - **Mailboxes.** Addresses such as submissions@, underwriting@ or info@ name no person. If one sent the message, the person is whoever signed it.
 - **Other parties.** Insured contacts, mortgagees, loss payees, certificate holders and premium finance companies are not brokers.
 
-## Choices the prompt makes
+## What the prompt decides
 
-Use a fallback only when the prompt is silent.
+Customers differ on the points below, so the step's prompt should answer each one. Use the default only when the prompt says nothing about it.
 
-1. **Which intermediary the step wants.** The submitting broker, the retail agent, or both as separate fields. Fallback: the submitting broker.
-2. **Which source names each party.** The email thread shows the submitting broker. The application's agency block shows the agency that prepared the application, which on wholesale business is the retail agent. Fallback: take the submitting broker from the thread and the retail agent from the application. When the two show different firms, they are two parties, not a conflict. When the agency block shows the submitting wholesaler's own firm, the retail agent is unknown, not the wholesaler. A form fills in details for the submitting broker only when it names the same person or firm as the thread. Some prompts instead let a person named in the form's producer field decide the broker whoever sent the email.
-3. **Sender or lead.** The current sender, or the senior producer the sender works for. Fallback: the broker the message says in words it is sent for. Without such wording, the sender, unless the sender's own title is a support role (assistant, coordinator, marketing) and the same message names a producer or broker at the same firm in its signature or CC line. Then it is that person.
-4. **Office or mobile.** Fallback: the office or direct number, and the mobile only when it is the only number. An unlabelled number counts as office.
-5. **Internal and excluded domains.** The prompt lists them. Fallback: the domain of the mailbox that received the submission is internal.
-6. **Agency name form.** As printed with office or division ("Firm - City"), or the firm name alone. Fallback: the firm name alone, without an office, city or department added after it.
-7. **Underwriter.** One or several, always internal. Fallback: an internal person whose title or the message identifies them as the underwriter. Otherwise the internal person whom the sender addresses by name, then the first named internal person in To, then CC. A person identified as an assistant or intake coordinator is passed over when another is named. Nobody when only mailboxes appear.
+| Question the prompt answers | Default when it is silent |
+|---|---|
+| Which intermediary to return: the submitting broker, the retail agent, or both? | The submitting broker. |
+| Where does each party come from? | The submitting broker from the email thread. The retail agent from the application's agency block. |
+| The person who sent the email, or the producer they work for? | The person the message says it is sent for. Otherwise the sender, or the producer named in the same message when the sender is support staff. |
+| Office phone or mobile? | Office or direct line. Mobile only when it is the only number. |
+| Which email domains are internal? | The domain of the mailbox that received the submission. |
+| Agency name with its office or city, or the firm alone? | The firm name alone. |
+| Which internal person is the underwriter? | The one named as underwriter by title or by the message. Otherwise the one the sender addresses by name, then the first named in To, then CC. Never a shared mailbox. |
 
 ## Do not assume
 
@@ -84,3 +86,4 @@ Use a fallback only when the prompt is silent.
 5. A marketing assistant sends the message. The signature block also lists a senior vice president at the same firm, who is on CC. With a silent prompt the broker is the senior vice president, with details from that person's own signature lines.
 6. A loss run header names an agency that differs from the current sender. It is the agent on the prior policy and does not change the current broker.
 7. An agent writes "submitting on behalf of our client" and names the insured. The broker is the agent who wrote the message.
+8. A wholesaler sends the submission and the application's agency block shows that same wholesaler. The retail agent is unknown, not the wholesaler. The form can still fill in missing contact details for the submitting broker, because it names the same firm as the thread.
