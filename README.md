@@ -22,6 +22,7 @@ uses to perform a task.
 | [Medical Code Lookup](skills/medical-code-lookup/SKILL.md) | Explain ICD-10-CM and HCPCS Level II codes and check them against the reported injury. |
 | [Mine Safety Record](skills/mine-safety-record/SKILL.md) | Look up a mine's MSHA registration and safety record since 2021. |
 | [Payroll Reasonableness](skills/payroll-reasonableness/SKILL.md) | Check reported payroll against BLS wages by occupation, industry, and state. |
+| [Property and COPE](skills/property-and-cope/SKILL.md) | Agent step only. **Covers:** locations and buildings, construction, occupancy, protection and exposure, insured values, coinsurance, valuation, causes of loss and deductibles. **For:** carriers and MGAs receiving submissions. Not for a wholesale broker, retail agency or reinsurer. **Pin it when:** a step reads property submissions, statements of values, ACORD property sections, quotes or policies. |
 | [Wildfire Risk](skills/wildfire-risk/SKILL.md) | Rate wildfire exposure for a community, ZIP code, or county from USDA Forest Service data. |
 
 ## Backlog
