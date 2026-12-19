@@ -32,8 +32,8 @@ This skill is written for an insurer (carrier) or MGA that receives property sub
 | Place | What it tells you | Traps |
 | --- | --- | --- |
 | Statement of values (SOV) | One row per building or location with address, COPE and values | Total and header rows are not buildings. Prior-year tabs are history. Columns headed "Age" may hold a year. |
-| ACORD property section (ACORD 140) | Per building: subjects of insurance with amount, coinsurance, valuation, cause of loss, deductible; construction, protection class, alarms, sprinkler percent, year built, updates | A blanket summary repeats scheduled amounts. Blank alarm and sprinkler boxes are unanswered, not "No". |
-| Declarations, quote or binder | Limits by building, blanket limits, deductibles, cause of loss | A policy-level deductible applies to every item without its own. |
+| ACORD property section (ACORD 140) | Per building: subjects of insurance with amount, coinsurance, valuation, cause of loss, deductible; construction, protection class, alarms, sprinkler percent, year built, updates | A blanket line is one limit shared by the subjects it names. Keep it and its scope apart from the scheduled amounts, and never add it to them. Blank alarm and sprinkler boxes are unanswered, not "No". |
+| Declarations, quote or binder | Limits by building, blanket limits, deductibles, cause of loss | A policy-level deductible applies only within its stated scope, and only to items with no more specific deductible. |
 | Loss runs | Recognise as loss history only | Not a source for locations or values. |
 
 ## How to tell things apart
@@ -68,6 +68,6 @@ This skill is written for an insurer (carrier) or MGA that receives property sub
 ## Hard cases
 
 1. An SOV row shows Building 2,400,000, Contents 150,000, Rents 310,000 and no TIV column. The prompt is silent on TIV. Answer: return the three values and no TIV.
-2. A construction column reads "4". Answer: Masonry Non-Combustible. Under a "PC" or "Prot" header it is protection class 4.
+2. A construction column headed "ISO Const" reads "4". Answer: Masonry Non-Combustible. With no sign that the numbers are ISO classes, return "4" as printed. Under a "PC" or "Prot" header it is protection class 4.
 3. "Deductible: $10,000 AOP; 5% Wind/Hail, $50,000 min." Answer: AOP 10,000. Wind/hail is 5 percent with a 50,000 minimum, returned as stated.
-4. ACORD 140 lists Building 1,000,000 and BPP 200,000 for building 1, then "Blanket Building and BPP 1,200,000". Answer: the blanket line restates the two items. The total is 1,200,000.
+4. ACORD 140 lists Building 1,000,000 and BPP 200,000 for building 1, then "Blanket Building and BPP 1,200,000". Answer: scheduled values of 1,000,000 building and 200,000 BPP, and one blanket limit of 1,200,000 shared by building and BPP. The blanket limit is not added to the scheduled values and is not a printed TIV.

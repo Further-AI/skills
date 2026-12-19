@@ -18,7 +18,7 @@ Spelling variants are the same class: "Noncombustible", "Non Combustible" and "N
 ## Traps
 
 - **"FR" is ambiguous.** It normally means Fire Resistive. On some schedules it is short for Frame. Check the other rows, a legend or the building description (a two-storey wood apartment building marked "FR" is Frame). If nothing settles it, return "FR" as printed.
-- **A bare number 1 to 6** in a construction column is the class number above. A number in a protection class column is not.
+- **A bare number 1 to 6** in a construction column is the class number above only when the header, a legend or the step's prompt shows the schedule uses ISO class numbers. Carriers also use their own numeric codes, so otherwise return the number as printed. A number in a protection class column is never a construction class.
 - **"Masonry"** on its own does not say whether the roof and floors are wood (Joisted Masonry) or steel or concrete (Masonry Non-Combustible). Look for roof and floor detail. If there is none, return "Masonry" as printed.
 - **"Steel"** on its own could be Non-Combustible (unprotected steel) or one of the fire resistive classes (protected steel). Return as printed unless more detail is given.
 - **"Concrete"** on its own could be tilt-up with a steel roof (Masonry Non-Combustible) or a poured concrete frame (Fire Resistive). Return as printed unless more detail is given.
