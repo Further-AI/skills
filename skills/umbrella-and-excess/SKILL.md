@@ -13,7 +13,7 @@ This skill is written for an insurer (carrier) or MGA that receives umbrella and
 ## The concepts
 
 - **Underlying insurance**: the policies an umbrella or excess policy sits over.
-- **Umbrella**: adds limits above the scheduled underlying policies and has its own coverage terms. It can cover some losses the underlying policies do not. For those it "drops down" and pays above a **self-insured retention (SIR)**, also called the **retained limit**.
+- **Umbrella**: adds limits above the scheduled underlying policies and has its own coverage terms. It can cover some losses the underlying policies do not. For those it "drops down" and pays above a **self-insured retention (SIR)**. Many forms use **retained limit** for this amount, but in some forms retained limit also means the applicable underlying limits, so the label alone does not prove an SIR.
 - **Follow-form excess**: adds limits above the underlying policies on the terms of the policy it follows, apart from changes its own wording makes.
 - **Schedule of underlying insurance**: the list, in the umbrella or excess policy or application, of each underlying policy with its type, insurer, policy number, period and limits.
 - **Umbrella or excess limits**: each occurrence and aggregate. Limits printed in the schedule of underlying insurance belong to the underlying policies.
@@ -23,7 +23,7 @@ This skill is written for an insurer (carrier) or MGA that receives umbrella and
 - **Quota share**: two or more insurers share one layer, each taking a stated percentage or amount. "5M part of 25M xs 25M" (also "p/o") is a 5,000,000 share of a 25,000,000 layer attaching at 25,000,000.
 - **SIR on an umbrella** applies only where no underlying policy responds. It is not a coverage and not the attachment point over scheduled underlying policies.
 - **Usual underlying lines**: general liability (each occurrence, general aggregate, products-completed operations aggregate), auto liability (combined single limit or split limits), employers liability (each accident, disease policy limit, disease each employee). Other lines can be scheduled too.
-- **Employers liability** is Part Two of the workers compensation policy. Its limits and carrier come from that policy.
+- **Employers liability** is normally Part Two of the workers compensation policy. Take its limits and carrier from the policy that provides it. Where stop gap employers liability comes from another policy or an endorsement (often on the GL policy in a monopolistic state), use that policy or endorsement.
 
 ## Where to look
 
@@ -54,7 +54,7 @@ This skill is written for an insurer (carrier) or MGA that receives umbrella and
 
 ## Do not assume
 
-- Do not add layers together to derive an attachment point or a total tower limit.
+- Do not add layers together to derive an attachment point unless the step's prompt asks for that calculation. Do not derive a total tower limit by adding layers.
 - Do not assume underlying limits of 1,000,000 / 2,000,000 when they are not printed.
 - Do not infer a position (lead, second excess) from the size of the limit or the order of pages.
 - Do not treat an umbrella as follow form, or an excess as having an SIR, without wording that says so.
@@ -64,5 +64,5 @@ This skill is written for an insurer (carrier) or MGA that receives umbrella and
 
 1. The broker writes "Looking for 5x5. Lead is placed." Answer: a 5,000,000 layer attaching at 5,000,000. The lead umbrella is underlying to it.
 2. A tower chart shows "Carrier A 10M p/o 25M xs 25M; Carrier B 15M p/o 25M xs 25M". Answer: one 25,000,000 layer attaching at 25,000,000, shared 40 percent and 60 percent.
-3. Declarations read "Each Occurrence 5,000,000; Aggregate 5,000,000; Retained Limit 10,000". Answer: umbrella limits of 5,000,000 with an SIR of 10,000. The attachment over scheduled underlying policies is not 10,000.
+3. Declarations read "Each Occurrence 5,000,000; Aggregate 5,000,000; Retained Limit 10,000". Answer: umbrella limits of 5,000,000 with a retained limit of 10,000, reported under that label. Call it an SIR only when the policy wording or a schedule entry says so. The attachment over scheduled underlying policies is not 10,000.
 4. The GL entry in the underlying schedule ends with "Including Employee Benefits: 1,000,000 each claim / 1,000,000 aggregate". Answer: a separate underlying coverage with the GL carrier, policy number and dates.
