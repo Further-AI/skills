@@ -16,7 +16,8 @@ This skill explains who the insured is, which names and numbers belong to it, an
 - **Additional named insured.** Another entity or person listed as a named insured, such as an affiliate or co-owner.
 - **Additional insured.** A third party covered by endorsement, such as a landlord. Not a named insured.
 - **Legal name.** The registered name with its suffix: Inc., Corp., LLC, LP, LLP, Ltd., PC.
-- **DBA (d/b/a, doing business as, trade name, t/a, operating as, a/k/a).** A name the same legal entity trades under. Not a separate entity, and usually without a suffix of its own. In "ABC Corp dba XYZ", the legal name is "ABC Corp" and the DBA is "XYZ".
+- **DBA (d/b/a, doing business as, trade name, t/a, operating as).** A name the same legal entity trades under. Not a separate entity, and usually without a suffix of its own. In "ABC Corp dba XYZ", the legal name is "ABC Corp" and the DBA is "XYZ".
+- **a/k/a (also known as).** Another name for the same person or entity. It is a trade name only when it names a business the insured trades as. A second spelling of a person's name is an alias, not a DBA.
 - **FEIN (EIN, Federal ID, Tax ID).** Nine digits, printed NN-NNNNNNN. A sole proprietor may show a Social Security number instead.
 - **Mailing address.** Where correspondence goes. May be a PO Box or a management company.
 - **Physical address, premises, risk location.** A street address where the insured operates or that is being insured. A PO Box is never one.
@@ -39,7 +40,7 @@ This skill explains who the insured is, which names and numbers belong to it, an
 - **Insured or another party.** The broker, insurer, MGA, email sender, lender, mortgagee, loss payee, certificate holder and management company are not the insured unless a document lists them as a named insured.
 - **DBA or separate entity.** A second name with its own legal suffix is normally another entity, not a DBA. A project or location name is not a DBA either. A DBA needs explicit wording joining it to the insured.
 - **Joined names.** "A LLC & B Corp" is two entities, the first being the first named insured. Individuals named jointly are one named insured entry.
-- **Same name or different.** A name with or without its suffix, DBA label or punctuation is the same name. A different substantive word or a different suffix means a different entity.
+- **Same name or different.** A name with or without its suffix, DBA label or punctuation is the same name, and so are the short and spelled-out forms of one suffix (Inc. and Incorporated, Corp. and Corporation). A different substantive word or a different legal form (Inc. against LLC) means a different entity.
 - **FEIN or another number.** Policy, account, license, phone, NAICS and USDOT numbers are not the FEIN. When entity names and FEINs are printed in separate lists, pair them only where the document pairs them.
 - **Mailing or physical.** Use the label: Mailing or Correspondence against Location, Premises, Property, Risk or Physical. One unlabelled address can be both. "Same as" means copy the address it points to.
 - **Whose address.** An address beside another party's name or in a role section (loss payee, mortgagee, additional insured, certificate holder, producer) belongs to that party, as do addresses and websites in signatures.
@@ -55,7 +56,7 @@ Use a fallback only when the prompt is silent.
 1. **DBA in the name.** Strip it, keep it as printed, or return it separately. Fallback: legal name without the DBA, with the DBA reported separately when the step has a place for it.
 2. **Which document wins for the name.** Application, declarations, or email. Fallback: the labelled named insured on the current application, then issued declarations, then the email, taking the first named insured when several are listed. Loss runs never override.
 3. **PO Box.** Allowed as the mailing address or not, and which line it takes beside a street address. Fallback: a PO Box is a valid mailing address and never a physical or premises address.
-4. **One address for two roles.** Fallback: a single unlabelled address serves as mailing and physical. A labelled mailing address is not reused as a risk location.
+4. **One address for two roles.** Fallback: a single unlabelled street address serves as mailing and physical. A single unlabelled PO Box is the mailing address only. A labelled mailing address is not reused as a risk location.
 5. **c/o and Attn lines.** Dropped, or kept on an address line. Fallback: left out of name and address.
 6. **Entity type from the suffix.** Fallback: a ticked box or stated type, else the suffix of the legal name before any DBA.
 7. **Years in business.** Stated only, or computed from a start date to a reference date. Fallback: stated only.
