@@ -2,6 +2,7 @@
 name: email-triage
 metadata:
   furtherai-display-name: Email Thread and Submission Triage
+  furtherai-audience: carrier, mga
 description: How to read forwarded and replied insurance email threads, separate the latest message from quoted history, and recognize what an email is asking for (new submission, renewal, follow-up, bind request, service request, non-submission). Use in a workflow step that triages an inbox, classifies an inbound email or extracts facts from an email thread.
 ---
 
