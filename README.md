@@ -83,11 +83,11 @@ validation pass. Each environment uploads the complete catalog and activates it
 atomically. Evaluation scores do not block merges or publication. The publishing
 jobs run independently; a failure in one does not cancel the others.
 
-The catalog contains every folder under `skills/` (see the table above). Every
-published skill is enabled in the destination catalog, including newly added
-folders. There is no separate availability list to update. Removing a folder, or
-moving it to `skills-backlog/`, retires that skill from future use; historical
-bundles remain stored.
+The catalog contains every folder under `skills/` (see the table above).
+[`availability.yaml`](availability.yaml) says where each one shows; see
+[Where a skill shows](#where-a-skill-shows). Removing a folder, or moving it to
+`skills-backlog/`, retires that skill from future use; historical bundles remain
+stored.
 Failed uploads, stale commits, and catalog conflicts leave that environment's
 active catalog unchanged.
 
@@ -104,6 +104,33 @@ To package the complete catalog locally:
 ```sh
 uv run python -m scripts.skill_catalog skills --output dist/release
 ```
+
+## Where a skill shows
+
+Every folder under `skills/` needs one line in
+[`availability.yaml`](availability.yaml) listing the surfaces it is on:
+
+| Surface | What it covers |
+| --- | --- |
+| `chat-and-library` | Every chat (home chat, Slack and Teams, run chat, Builder chat) and the skill library with its on/off switches. |
+| `agent-step` | Agent steps, Exposures steps and agents built on them. |
+
+| Value | Meaning |
+| --- | --- |
+| `[chat-and-library, agent-step]` | On both, for every organization. |
+| `[agent-step]` | Offered to Agent and Exposures steps only. A step must pin it; it never loads by itself, and it never shows in chat or the library. Only organizations with the backend's `flag_enable_agent_step_listed_skills` on see it. |
+| `[]` | Packaged and uploaded, but on nowhere. |
+
+A skill wanted on both lists both. `[chat-and-library]` alone is not supported.
+
+The publisher sends one list per surface with each release. It also still sends
+`enabled_skills`, the older single list, as the skills on both surfaces: the
+backend no longer reads it, and keeps it only so an older backend can read the
+catalog after a rollback.
+
+Tests fail when a folder has no line, a line has no folder, a skill is listed
+twice, or a surface is misspelled, and the publisher stops before uploading
+anything in the same cases.
 
 ## Configure publishing
 
@@ -146,6 +173,8 @@ Each skill follows the [Agent Skills format](https://agentskills.io/specificatio
 create `skills/<name>/SKILL.md` with YAML `name` and `description` between `---`
 delimiters, followed by the instructions. The name must match the folder.
 Use an existing skill as an example.
+Add the skill's line to [`availability.yaml`](availability.yaml); see
+[Where a skill shows](#where-a-skill-shows).
 
 Optional `scripts/`, `references/`, `assets/`, and other resource files are included
 recursively. The skill's root `tests/` and all `__pycache__/` directories are

@@ -1,0 +1,32 @@
+# Every folder under skills/ is packaged and uploaded to every environment.
+# This file says which surfaces each skill is on. Every folder needs one line.
+#
+# Surfaces:
+#   chat-and-library   every chat (home chat, Slack and Teams, run chat, Builder
+#                      chat) and the skill library with its on/off switches
+#   agent-step         Agent steps, Exposures steps and agents built on them
+#
+# Values:
+#   [chat-and-library, agent-step]   on both, for every organization
+#   [agent-step]                     offered to Agent and Exposures steps only: a
+#                                    step must pin it, and only organizations with
+#                                    flag_enable_agent_step_listed_skills on see it
+#   []                               packaged only: on nowhere
+#
+# A skill wanted on both lists both. [chat-and-library] alone is not supported.
+
+commercial-auto-check: [chat-and-library, agent-step]
+date-of-loss-weather-check: [chat-and-library, agent-step]
+distance-to-coast: [chat-and-library, agent-step]
+document-design: [chat-and-library, agent-step]
+fda-recall-history: [chat-and-library, agent-step]
+fill-forms: [chat-and-library, agent-step]
+flood-claim-history: [chat-and-library, agent-step]
+healthcare-exclusion-screen: [chat-and-library, agent-step]
+industry-code-extraction: [chat-and-library, agent-step]
+industry-hazard-benchmark: [chat-and-library, agent-step]
+location-hazard-history: [chat-and-library, agent-step]
+medical-code-lookup: [chat-and-library, agent-step]
+mine-safety-record: [chat-and-library, agent-step]
+payroll-reasonableness: [chat-and-library, agent-step]
+wildfire-risk: [chat-and-library, agent-step]
