@@ -62,12 +62,12 @@ Customers differ on the points below, so the step's prompt should answer each on
 | Question the prompt answers | Default when it is silent |
 |---|---|
 | Which intermediary to return: the submitting broker, the retail agent, or both? | The submitting broker. |
-| Where does each party come from? | The submitting broker from the email thread. The retail agent from the application's agency block. |
-| The person who sent the email, or the producer they work for? | The person the message says it is sent for. Otherwise the sender, or the producer named in the same message when the sender is support staff. |
+| Where does each party come from? | The submitting broker from the email thread. The retail agent from the application's agency block. Two different firms are two parties, not a conflict. |
+| The person who sent the email, or the producer they work for? | The person the message says it is sent for. Otherwise the sender, or the producer named in the same message when the sender's own title is a support role (assistant, coordinator, marketing). |
 | Office phone or mobile? | Office or direct line. Mobile only when it is the only number. |
 | Which email domains are internal? | The domain of the mailbox that received the submission. |
-| Agency name with its office or city, or the firm alone? | The firm name alone. |
-| Which internal person is the underwriter? | The one named as underwriter by title or by the message. Otherwise the one the sender addresses by name, then the first named in To, then CC. Never a shared mailbox. |
+| Agency name with its office or city, or the firm alone? | The firm name alone, without an office, city or department after it. |
+| Which internal person is the underwriter? | The one named as underwriter by title or by the message. Otherwise the one the sender addresses by name, then the first named in To, then CC. An assistant or intake coordinator is passed over when another person is named. Never a shared mailbox. |
 
 ## Do not assume
 
@@ -87,3 +87,4 @@ Customers differ on the points below, so the step's prompt should answer each on
 6. A loss run header names an agency that differs from the current sender. It is the agent on the prior policy and does not change the current broker.
 7. An agent writes "submitting on behalf of our client" and names the insured. The broker is the agent who wrote the message.
 8. A wholesaler sends the submission and the application's agency block shows that same wholesaler. The retail agent is unknown, not the wholesaler. The form can still fill in missing contact details for the submitting broker, because it names the same firm as the thread.
+9. The prompt says the person in the application's producer field is the broker, whoever sent the email. Follow the prompt: that person is the broker even when the sender is someone else.
