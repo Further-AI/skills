@@ -3,26 +3,21 @@ name: broker-and-underwriter
 metadata:
   furtherai-display-name: Broker and Underwriter
   furtherai-audience: carrier, mga
-description: Who the retail agent, wholesale broker, producer, agency, MGA and underwriter are in an insurance submission, how those words shift with the kind of organization receiving it, where each party is printed, and how to read their contact details. Use in a workflow step that extracts or checks broker, agency, producer or underwriter fields from submission emails, ACORD forms and applications.
+description: Who the retail agent, wholesale broker, producer, agency, MGA and underwriter are in an insurance submission, read from the seat of the insurer or MGA receiving it, where each party is printed, and how to read their contact details. Use in a workflow step that extracts or checks broker, agency, producer or underwriter fields from submission emails, ACORD forms and applications.
 ---
 
 # Broker and Underwriter
 
-This skill explains the firms and people between an insured and an insurer and how to tell them apart. The step's prompt says what kind of organization is receiving the submission, which parties it wants, which fields to return, and how each choice below is settled.
+This skill is written for an insurer (carrier) or MGA that receives submissions, and everything in it is read from that seat. The underwriter is the receiving organization's own employee. The broker is the outside party who sent the submission in. It explains the firms and people between an insured and the insurer and how to tell them apart. The step's prompt says which parties it wants, which fields to return, and how each choice below is settled.
 
-## Who is reading
+It is not written for a wholesale broker, a retail agency or a reinsurer. The same words name different parties there.
 
-Business moves along a chain: insured, retail agent, sometimes a wholesale broker, then an insurer or MGA. The receiving organization is the one whose mailbox this submission arrived in. Words such as "broker" and "agency" mean different parties depending on where that organization sits in the chain.
+## How business arrives
 
-| Receiving organization | "The broker" or "the agent" is | The retail agent is | "The underwriter" is |
-|---|---|---|---|
-| Insurer or MGA that takes business from retail agents | The retail agent who sent the submission | The same party | Its own employee |
-| Insurer or MGA that takes business through wholesalers | The wholesale broker who sent the submission | A separate party, usually the agency printed on the application | Its own employee |
-| Wholesale broker | Its own employee who works the account. The outside sender is the retail agent | The outside sender | A person at the insurer or MGA it approaches |
-| Retail agency | Its own producer | Itself | A person at the insurer, MGA or wholesaler it approaches |
-| Reinsurer | The reinsurance intermediary, when there is one. The ceding insurer takes the place of the insured and is never the broker, also when it submits directly | Not present | Its own employee |
+Business moves along a chain: insured, retail agent, sometimes a wholesale broker, then the insurer or MGA. It reaches the receiving organization in one of two ways.
 
-When the prompt does not say what kind of organization is reading, treat it as an insurer or MGA: the broker is the outside party who sent the submission, and the underwriter is internal.
+- **Straight from a retail agent.** The broker and the retail agent are the same party.
+- **Through a wholesale broker.** The broker is the wholesaler who sent the submission. The retail agent is a separate party, usually the agency printed on the application.
 
 ## The concepts
 
@@ -34,8 +29,8 @@ When the prompt does not say what kind of organization is reading, treat it as a
 - **Wholesale broker.** An intermediary between the retail agent and the insurer, common on surplus lines and hard-to-place business. The wholesaler deals with the insurer, the retail agent with the insured. Both can appear in one submission as two roles, not conflicting values. One firm can act as retail agent on one account and wholesaler on another.
 - **MGA or program administrator.** A firm with underwriting authority from an insurer. It is not the insurer.
 - **Broker of record.** The agency the insured has appointed in writing for a policy. The letter is signed by the insured.
-- **Submitting broker.** The outside party who sent this submission to the receiving organization: the wholesaler when one sits between the retail agent and an insurer or MGA, the retail agent when there is no wholesaler or when the receiving organization is the wholesaler.
-- **Underwriter.** The person who evaluates the risk for an insurer or MGA.
+- **Submitting broker.** The outside party who sent this submission to the receiving organization: the wholesaler when there is one, otherwise the retail agent. This is who "the broker" means here.
+- **Underwriter.** The person at the receiving organization who evaluates the risk.
 
 ## Where to look
 
@@ -51,9 +46,9 @@ When the prompt does not say what kind of organization is reading, treat it as a
 
 ## How to tell things apart
 
-- **Internal or external.** Anyone at the receiving organization is internal. For an insurer or MGA, internal people are never the broker, and brokers, agents and insureds are never the underwriter.
+- **Internal or external.** Anyone at the receiving organization is internal. Internal people are never the broker, and brokers, agents and insureds are never the underwriter.
 - **Forwarded mail.** When an internal person forwards a request, the submitting broker is the external sender of the inner message, under its own From, Sent, To and Subject lines.
-- **Retail or wholesale.** If a retail agent wrote to a wholesaler who sent it on to an insurer or MGA, the wholesaler is the submitting broker and the retail agent a separate party. Never derive one from the other. If only one is visible, the other role is unknown.
+- **Retail or wholesale.** If a retail agent wrote to a wholesaler who sent it on, the wholesaler is the submitting broker and the retail agent a separate party. Never derive one from the other. If only one is visible, the other role is unknown.
 - **Firm or person.** Agency fields hold a firm. Producer and contact fields hold a person, never a firm, team name or mailbox name.
 - **One person.** Name, email, phone and title come from the same person's own signature, header line or form block. Missing details stay missing.
 - **Phone labels.** C, Cell, M, Mob, Mobile mark a mobile number. "Main" is an office line. T, Tel, O, Off, Office, D, Dir, Direct mark an office or direct line. F or Fax is never a phone. Ext or x marks an extension.
@@ -70,7 +65,7 @@ Use a fallback only when the prompt is silent.
 4. **Office or mobile.** Fallback: the office or direct number, and the mobile only when it is the only number. An unlabelled number counts as office.
 5. **Internal and excluded domains.** The prompt lists them. Fallback: the domain of the mailbox that received the submission is internal.
 6. **Agency name form.** As printed with office or division ("Firm - City"), or the firm name alone. Fallback: the firm name alone, without an office, city or department added after it.
-7. **Underwriter.** One or several. Underwriters sit at the underwriting organization: the receiving organization itself when it is an insurer, MGA or reinsurer, and the insurer or MGA being approached when the receiving organization is a wholesale broker or retail agency. Fallback: a person there whose title or the message identifies them as the underwriter. Otherwise the person there whom the sender addresses by name, then the first named person there in To, then CC. A person identified as an assistant or intake coordinator is passed over when another is named. Nobody when only mailboxes appear.
+7. **Underwriter.** One or several, always internal. Fallback: an internal person whose title or the message identifies them as the underwriter. Otherwise the internal person whom the sender addresses by name, then the first named internal person in To, then CC. A person identified as an assistant or intake coordinator is passed over when another is named. Nobody when only mailboxes appear.
 
 ## Do not assume
 
@@ -89,4 +84,3 @@ Use a fallback only when the prompt is silent.
 5. A marketing assistant sends the message. The signature block also lists a senior vice president at the same firm, who is on CC. With a silent prompt the broker is the senior vice president, with details from that person's own signature lines.
 6. A loss run header names an agency that differs from the current sender. It is the agent on the prior policy and does not change the current broker.
 7. An agent writes "submitting on behalf of our client" and names the insured. The broker is the agent who wrote the message.
-8. The receiving organization is a wholesale broker. A retail agent emails one of its brokers asking for a quote. The retail agent is the outside sender. The wholesaler's own broker is internal, and the underwriter is not known until a market is approached.
