@@ -43,7 +43,7 @@ A placement produces documents in order: the broker's **submission** (email, app
 
 ## How to tell things apart
 
-- **Quote versus binder versus policy.** A quote offers. A binder confirms coverage is bound. It comes from the carrier or from an agent with binding authority (an ACORD 75 on agency letterhead that names the insurer is a binder), and it confirms binding where a bind order asks for it. A policy has declarations and attached forms. A policy number with a policy period and endorsements points to a policy.
+- **Quote versus binder versus policy.** A quote offers. A binder confirms coverage is bound. It comes from the carrier or from an agent with binding authority (a signed, issued ACORD 75 on agency letterhead that names the insurer is a binder; an unsigned or draft one is not), and it confirms binding where a bind order asks for it. A policy has declarations and attached forms. A policy number with a policy period and endorsements points to a policy.
 - **Binder versus bind order.** A file named "Binder" whose first page is an email is a bind order or correspondence.
 - **Specimen forms.** Sample policy wording, often watermarked "specimen" or "sample", shows what a form says in general. It proves no limit or premium for this insured. A quote with specimen forms attached is still a quote.
 - **Certificate versus declarations.** A certificate summarises policies for a third party and says it confers no rights.
