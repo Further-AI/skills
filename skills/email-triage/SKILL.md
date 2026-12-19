@@ -8,7 +8,7 @@ description: How to read forwarded and replied insurance email threads, separate
 
 # Email Thread and Submission Triage
 
-This skill explains how insurance email threads are built and what each kind of inbound email looks like. The step's prompt supplies the category list, the receiving organization's names and domains, and how each choice below is settled.
+This skill is written for an insurer (carrier) or MGA that receives submissions by email, and everything in it is read from that seat: the sender is usually an outside broker, and the recipient is the receiving organization's underwriting team. It explains how insurance email threads are built and what each kind of inbound email looks like. The step's prompt supplies the category list, the receiving organization's names and domains, and how each choice below is settled.
 
 ## The concepts
 
