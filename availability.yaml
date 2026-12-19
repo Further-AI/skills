@@ -16,6 +16,7 @@
 # A skill wanted on both lists both. [chat-and-library] alone is not supported.
 
 commercial-auto-check: [chat-and-library, agent-step]
+commercial-auto: [agent-step]
 date-of-loss-weather-check: [chat-and-library, agent-step]
 distance-to-coast: [chat-and-library, agent-step]
 document-design: [chat-and-library, agent-step]

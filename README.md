@@ -8,6 +8,7 @@ uses to perform a task.
 
 | Skill | Purpose |
 | --- | --- |
+| [Commercial Auto](skills/commercial-auto/SKILL.md) | Agent step only. **Covers:** covered auto symbols, vehicle and driver schedules, MVR terms, hired and non-owned auto, and the liability, physical damage, UM/UIM and medical payments coverages. **For:** carriers and MGAs receiving submissions. Not for a wholesale broker, retail agency or reinsurer. **Pin it when:** a step reads auto applications, fleet and driver lists, MVRs, quotes or business auto policies. |
 | [Commercial Auto Check](skills/commercial-auto-check/SKILL.md) | Decode fleet VINs with NHTSA and review a motor carrier's FMCSA registration and safety record. |
 | [Date of Loss Weather Check](skills/date-of-loss-weather-check/SKILL.md) | Check NOAA storm records for hail, wind, tornado, flood, or lightning near a claimed loss. |
 | [Distance to Coast](skills/distance-to-coast/SKILL.md) | Give a ZIP code's distance to the coast and Great Lakes with the standard distance band. |
