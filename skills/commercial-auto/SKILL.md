@@ -70,7 +70,7 @@ This skill is written for an insurer (carrier) or MGA that receives commercial a
 
 ## Hard cases
 
-1. Declarations show "Liability 1; UM 2; Comp 7; Coll 7". Answer: liability applies to any auto, uninsured motorists to owned autos only, physical damage only to the autos described on the schedule.
+1. Declarations show "Liability 1; UM 2; Comp 7; Coll 7". Answer: liability applies to any auto, uninsured motorists to owned autos only, physical damage only to the autos described on the schedule that show a premium charge for comprehensive or collision, each coverage read separately.
 2. A VIN column shows "1FTFW1E5XKFA1234O". Answer: a 17-character VIN cannot contain the letter O. With a silent prompt, copy it as printed and note the invalid character.
 3. An application has no owned vehicles, cost of hire 15,000 and 40 employees using their own cars. Answer: hired and non-owned exposure only. There is no vehicle schedule to return.
 4. A fleet lists 12 tractors and 18 trailers. The prompt asks for power units. Answer: 12.
