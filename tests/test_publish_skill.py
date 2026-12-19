@@ -53,16 +53,17 @@ def artifact(tmp_path: Path) -> Path:
     return output
 
 
-def release(skills: dict[str, str]) -> bytes:
+def release(skills: dict[str, str], *, enabled: list[str] | None = None, listed: list[str] | None = None) -> bytes:
     """Return the backend's catalog shape, including its concurrency revision."""
-    return json.dumps(
-        {
-            "revision": "11111111-1111-4111-8111-111111111111",
-            "commit_sha": "c" * 40,
-            "skills": skills,
-            "enabled_skills": list(skills),
-        }
-    ).encode()
+    stored = {
+        "revision": "11111111-1111-4111-8111-111111111111",
+        "commit_sha": "c" * 40,
+        "skills": skills,
+        "enabled_skills": list(skills) if enabled is None else enabled,
+    }
+    if listed is None:
+        return json.dumps(stored).encode()
+    return json.dumps({**stored, "chat_and_library_skills": listed, "agent_step_skills": list(skills)}).encode()
 
 
 @pytest.fixture
@@ -339,6 +340,16 @@ def test_main_reports_result_without_tokens(
 ) -> None:
     environment = context.model_dump(by_alias=True)
     environment["ACTIONS_ID_TOKEN_REQUEST_TOKEN"] = "secret-token"
+    availability = artifact.parent / "availability.yaml"
+    availability.write_text(
+        "document-extraction: [chat-and-library, agent-step]\npolicy-comparison: [chat-and-library, agent-step]\n"
+    )
+    both = ["document-extraction", "policy-comparison"]
+    responses = list(request_mock.side_effect)
+    request_mock.side_effect = [
+        *responses[:-1],
+        release({"document-extraction": DIGEST, "policy-comparison": PREVIOUS}, listed=both),
+    ]
     if failure:
         request_mock.side_effect = [b'{"value":"secret-token"}', b"secret-token"]
     with (
@@ -353,6 +364,8 @@ def test_main_reports_result_without_tokens(
                 API_URL,
                 "--audience",
                 AUDIENCE,
+                "--availability",
+                str(availability),
             ],
         ),
     ):
@@ -364,7 +377,137 @@ def test_main_reports_result_without_tokens(
             publish_skill.main()
     output = capsys.readouterr()
     assert "secret-token" not in output.err + output.out
-    assert ("Invalid CI configuration" in output.err) if failure else ("Activated 2 skills" in output.out)
+    if failure:
+        assert "Invalid CI configuration" in output.err
+    else:
+        assert "Activated 2 skills (2 in chat and the library, 2 on Agent steps)" in output.out
+        sent = json.loads(request_mock.call_args.args[0].data)
+        assert (sent["enabled_skills"], sent["chat_and_library_skills"], sent["agent_step_skills"]) == (
+            both,
+            both,
+            both,
+        )
+
+
+def _run_main(artifact: Path, context: publish_skill.CIContext, availability: str) -> None:
+    path = artifact.parent / "availability.yaml"
+    path.write_text(availability)
+    with (
+        patch.dict(
+            publish_skill.os.environ,
+            context.model_dump(by_alias=True) | {"ACTIONS_ID_TOKEN_REQUEST_TOKEN": "request-token"},
+            clear=True,
+        ),
+        patch.object(
+            sys,
+            "argv",
+            [
+                "publish_skill.py",
+                str(artifact),
+                "--api-url",
+                API_URL,
+                "--audience",
+                AUDIENCE,
+                "--availability",
+                str(path),
+            ],
+        ),
+    ):
+        publish_skill.main()
+
+
+@pytest.mark.parametrize(
+    ("surfaces", "agent_step"),
+    [("[]", ["document-extraction"]), ("[agent-step]", ["document-extraction", "policy-comparison"])],
+    ids=["no_surfaces", "agent_steps_only"],
+)
+def test_main_keeps_a_skill_that_is_not_on_both_surfaces_out_of_chat_and_the_older_list(
+    context: publish_skill.CIContext, artifact: Path, request_mock: Mock, surfaces: str, agent_step: list[str]
+) -> None:
+    skills = {"document-extraction": DIGEST, "policy-comparison": PREVIOUS}
+    confirmed = json.loads(release(skills, enabled=["document-extraction"], listed=["document-extraction"]))
+    responses = list(request_mock.side_effect)
+    request_mock.side_effect = [*responses[:-1], json.dumps({**confirmed, "agent_step_skills": agent_step}).encode()]
+
+    _run_main(
+        artifact, context, f"document-extraction: [chat-and-library, agent-step]\npolicy-comparison: {surfaces}\n"
+    )
+
+    sent = json.loads(request_mock.call_args.args[0].data)
+    assert sent["skills"] == skills
+    assert sent["enabled_skills"] == ["document-extraction"]
+    assert sent["chat_and_library_skills"] == ["document-extraction"]
+    assert sent["agent_step_skills"] == agent_step
+
+
+@pytest.mark.parametrize(
+    "availability",
+    [
+        "document-extraction: [chat-and-library, agent-step]\n",
+        "document-extraction: [chat-and-library, agent-step]\npolicy-comparison: [chat-and-library]\n",
+        "document-extraction: [chat-and-library, agent-step]\npolicy-comparison: [chat-and-library, agent-step]\nother: []\n",
+    ],
+    ids=["folder_not_listed", "chat_and_library_only", "listed_without_a_folder"],
+)
+def test_main_publishes_nothing_when_the_availability_file_is_wrong(
+    context: publish_skill.CIContext, artifact: Path, request_mock: Mock, availability: str
+) -> None:
+    with pytest.raises(SystemExit) as error:
+        _run_main(artifact, context, availability)
+
+    assert error.value.code == 1
+    request_mock.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("enabled", "listed", "agent_step", "message"),
+    [
+        (["missing"], None, None, "packaged catalog"),
+        (["document-extraction"], ["document-extraction"], None, "together"),
+        (["document-extraction"], ["document-extraction"], ["document-extraction", "missing"], "packaged skills"),
+        (["document-extraction"], ["policy-comparison"], ["document-extraction", "policy-comparison"], "on both"),
+    ],
+    ids=[
+        "enabled_but_not_packaged",
+        "one_surface_list_alone",
+        "surface_list_not_packaged",
+        "older_list_is_not_the_overlap",
+    ],
+)
+def test_publish_refuses_lists_the_backend_would_reject(
+    context: publish_skill.CIContext,
+    artifact: Path,
+    request_mock: Mock,
+    enabled: list[str],
+    listed: list[str] | None,
+    agent_step: list[str] | None,
+    message: str,
+) -> None:
+    with pytest.raises(publish_skill.PublishingError, match=message):
+        publish_skill.publish_catalog(
+            artifact,
+            api_url=API_URL,
+            audience=AUDIENCE,
+            context=context,
+            enabled_skills=enabled,
+            chat_and_library_skills=listed,
+            agent_step_skills=agent_step,
+        )
+    request_mock.assert_not_called()
+
+
+def test_publish_rejects_a_backend_that_drops_the_surface_lists(
+    context: publish_skill.CIContext, artifact: Path, request_mock: Mock
+) -> None:
+    with pytest.raises(publish_skill.PublishingError, match="different repository snapshot"):
+        publish_skill.publish_catalog(
+            artifact,
+            api_url=API_URL,
+            audience=AUDIENCE,
+            context=context,
+            chat_and_library_skills=["document-extraction", "policy-comparison"],
+            agent_step_skills=["document-extraction", "policy-comparison"],
+        )
 
 
 @pytest.fixture
