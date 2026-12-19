@@ -30,7 +30,7 @@ ACORD forms are standard industry forms. Each prints "ACORD", its form number an
 
 | Form | Title | What it is |
 |---|---|---|
-| 25 | Certificate of Liability Insurance | Summary of liability policies in force, issued to a certificate holder. Not an application. |
+| 25 | Certificate of Liability Insurance | Summary of liability policies and their listed periods, issued to a certificate holder. Not an application. |
 | 24 | Certificate of Property Insurance | The property counterpart of the 25. |
 | 27 | Evidence of Property Insurance | Evidence of property coverage for a lender or other interest. |
 | 28 | Evidence of Commercial Property Insurance | Evidence of commercial property coverage for a lender or other interest. |
@@ -102,4 +102,4 @@ ACORD forms are standard industry forms. Each prints "ACORD", its form number an
 - Producer block, insured block, and insurers lettered A to F with NAIC numbers.
 - One coverage block each for general liability, automobile liability, umbrella or excess, workers compensation and employers liability, and other coverage. Each row carries the insurer letter, an additional insured marker (ADDL INSD), a waiver of subrogation marker (SUBR WVD), policy number, effective and expiration dates, and limits.
 - Description of operations, certificate holder, cancellation wording.
-- The form states that it is issued for information only and confers no rights on the holder. It shows coverage in force on the date issued. It is not a request for coverage and its policies are not lines being submitted.
+- The form states that it is issued for information only and confers no rights on the holder. It lists policies for the periods shown in each row. The certificate's issue date does not show a policy was in force that day, since a renewal can be listed before it starts. It is not a request for coverage and its policies are not lines being submitted.

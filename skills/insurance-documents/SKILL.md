@@ -12,7 +12,7 @@ This skill is written for an insurer (carrier) or MGA that receives submissions 
 
 ## The concepts
 
-A placement produces documents in order: the broker's **submission** (email, applications, schedules, loss history), the carrier's **quote**, the broker's **bind order**, the carrier's **binder**, then the **policy**.
+A placement produces documents in order: the broker's **submission** (email, applications, schedules, loss history), the carrier's **quote**, the broker's **bind order**, the **binder** from the carrier or its authorised agent, then the **policy**.
 
 | Document | How to recognise it |
 |---|---|
@@ -27,10 +27,10 @@ A placement produces documents in order: the broker's **submission** (email, app
 | Broker of record (BOR) letter | A letter signed by the insured appointing an agency for named policies or lines. |
 | Quote, proposal, indication | Offered terms, limits and premium, not yet bound. Often lists subjectivities. |
 | Bind order | The broker's or insured's request to bind, usually an email. |
-| Binder | The carrier's confirmation that coverage is bound, issued before the policy, with a binder or policy number and effective date. |
+| Binder | Confirmation that coverage is bound, issued before the policy by the carrier or by an agent holding its binding authority, with a binder or policy number and effective date. |
 | Declarations page | The first pages of an issued policy: named insured, policy number, policy period, limits, premium, forms list. |
 | Policy | Declarations, schedule of forms, coverage forms and endorsements. |
-| Certificate of insurance | A one-page summary of coverage in force, issued to a certificate holder for information. |
+| Certificate of insurance | A one-page summary of policies and their listed periods, issued to a certificate holder for information. |
 
 ## Where to look
 
@@ -43,14 +43,14 @@ A placement produces documents in order: the broker's **submission** (email, app
 
 ## How to tell things apart
 
-- **Quote versus binder versus policy.** A quote offers. A binder confirms coverage is in force and comes from the carrier. A policy has declarations and attached forms. A policy number with a policy period and endorsements points to a policy.
+- **Quote versus binder versus policy.** A quote offers. A binder confirms coverage is bound. It comes from the carrier or from an agent with binding authority (an ACORD 75 on agency letterhead that names the insurer is a binder), and it confirms binding where a bind order asks for it. A policy has declarations and attached forms. A policy number with a policy period and endorsements points to a policy.
 - **Binder versus bind order.** A file named "Binder" whose first page is an email is a bind order or correspondence.
 - **Specimen forms.** Sample policy wording, often watermarked "specimen" or "sample", shows what a form says in general. It proves no limit or premium for this insured. A quote with specimen forms attached is still a quote.
 - **Certificate versus declarations.** A certificate summarises policies for a third party and says it confers no rights.
 - **Application versus quote.** ACORD applications are the insured's request. Their premium boxes are normally blank and are not a quoted premium.
 - **SOV versus rent roll.** A rent roll lists tenants and rents. A location list without values is not an SOV.
 - **Not documents.** Email signature images, logos and tracking pixels.
-- **Authority inside a policy.** An endorsement changes the form or declarations item it names, and a later endorsement supersedes an earlier one on the same item.
+- **Authority inside a policy.** An endorsement changes only the form or declarations item it names, from its own effective date. Read the terms in effect on the date in question: an endorsement issued now and effective later does not yet replace the earlier term. When two endorsements touch the same item, go by their effective dates and wording, not by issue date or page order.
 
 ## Choices the prompt makes
 
