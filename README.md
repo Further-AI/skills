@@ -22,6 +22,7 @@ uses to perform a task.
 | [Medical Code Lookup](skills/medical-code-lookup/SKILL.md) | Explain ICD-10-CM and HCPCS Level II codes and check them against the reported injury. |
 | [Mine Safety Record](skills/mine-safety-record/SKILL.md) | Look up a mine's MSHA registration and safety record since 2021. |
 | [Payroll Reasonableness](skills/payroll-reasonableness/SKILL.md) | Check reported payroll against BLS wages by occupation, industry, and state. |
+| [Retail Broker](skills/retail-broker/SKILL.md) | Agent step only. Tell the retail agent, wholesale broker, producer and underwriter apart in a submission and read their contact details. |
 | [Wildfire Risk](skills/wildfire-risk/SKILL.md) | Rate wildfire exposure for a community, ZIP code, or county from USDA Forest Service data. |
 
 ## Backlog
